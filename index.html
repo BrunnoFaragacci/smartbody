@@ -335,6 +335,21 @@
   .ex-direita{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto;align-self:stretch;margin-left:auto}
   .ex-peso{text-align:right;margin-top:auto}
   .ultimo-peso>div{min-width:0}
+  button.ultimo-peso{width:100%;text-align:left;font:inherit;color:var(--tinta);cursor:pointer;min-height:44px}
+  .ultimo-peso .texto{min-width:0}
+  .ultimo-peso .editar{margin-left:auto;flex:0 0 auto;background:#fff;border:1px solid #c9d2a8;color:var(--oliva-escuro);font-weight:700;border-radius:999px;padding:8px 14px;font-size:14px}
+  .editor-peso{background:#fff;border:1px solid #d5dcb8;border-radius:16px;padding:16px;margin-top:14px}
+  .editor-peso .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--oliva-escuro);font-weight:700}
+  .editor-peso .campo{display:flex;align-items:center;gap:10px;margin-top:10px}
+  .editor-peso .campo input{flex:1;min-width:0;font:inherit;font-size:20px;font-weight:700;padding:12px 14px;border:1.5px solid var(--oliva);border-radius:12px;background:#fff;color:var(--tinta);min-height:52px}
+  .editor-peso .campo .unidade{font-weight:700;color:var(--suave);font-size:17px}
+  .editor-peso .acoes{display:flex;gap:10px;margin-top:14px}
+  .editor-peso .acoes button{font:inherit;font-weight:700;border-radius:12px;border:1px solid var(--linha);background:#fff;color:var(--tinta);padding:12px 16px;cursor:pointer;min-height:48px;flex:1;min-width:0}
+  .editor-peso .acoes button.primario{background:var(--oliva);border-color:var(--oliva);color:#fff}
+  .editor-peso .apagar{display:block;margin:12px auto 0;background:none;border:none;font:inherit;font-size:14px;font-weight:600;color:#b3261e;cursor:pointer;padding:8px;min-height:44px}
+  .editor-peso .erro-msg{color:#b3261e;font-size:14px;font-weight:600;margin:10px 0 0;display:none}
+  .editor-peso .dica{color:var(--suave);font-size:13.5px;margin:10px 0 0}
+  .peso-feedback{font-size:14px;color:var(--oliva-escuro);font-weight:700;min-height:20px;margin:12px 0 0}
   .ex-peso b{color:var(--oliva-escuro);font-size:16px;display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
   .ex-peso span{color:var(--suave);font-size:11.5px;display:block;white-space:nowrap}
   .progresso-treino{margin-top:20px;font-size:14px;color:var(--suave)}
@@ -1621,10 +1636,102 @@
     if(m)return m[3]+"/"+m[2];
     return String(data);
   }
-  function cartaoUltimoPeso(ex,cargas){
+  function cartaoUltimoPeso(ex,cargas,editavel){
     var u=ultimoPeso(ex.id,cargas);
+    if(editavel){
+      if(!u)return '<button type="button" class="ultimo-peso vazio" data-editar-peso="'+ex.id+'" aria-label="Registrar último peso"><span class="icone">kg</span><span class="texto"><span class="rot">Último peso</span><br><span class="val">Sem registro ainda</span></span><span class="editar">Registrar</span></button>';
+      return '<button type="button" class="ultimo-peso" data-editar-peso="'+ex.id+'" aria-label="Editar último peso"><span class="icone">kg</span><span class="texto"><span class="rot">Último peso</span><br><span class="val">'+esc(fmtPeso(u.kg))+' kg'+(u.data?' <small>em '+esc(fmtDataPeso(u.data))+'</small>':"")+'</span></span><span class="editar">Editar</span></button>';
+    }
     if(!u)return '<div class="ultimo-peso vazio" data-ultimo-peso="'+ex.id+'"><div class="icone">kg</div><div><div class="rot">Último peso</div><div class="val">Sem registro ainda</div></div></div>';
     return '<div class="ultimo-peso" data-ultimo-peso="'+ex.id+'"><div class="icone">kg</div><div><div class="rot">Último peso</div><div class="val">'+esc(fmtPeso(u.kg))+' kg'+(u.data?' <small>em '+esc(fmtDataPeso(u.data))+'</small>':"")+'</div></div></div>';
+  }
+  function hojeISO(){
+    var d=new Date();
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
+  function validarPeso(bruto){
+    var txt=String(bruto==null?"":bruto).trim();
+    if(!/^\d+(?:[.,]\d+)?$/.test(txt))return null;
+    var num=parseFloat(txt.replace(",","."));
+    if(isNaN(num)||num<=0)return null;
+    return num;
+  }
+  function atualizarReflexosPeso(id){
+    var u=ultimoPeso(id);
+    document.querySelectorAll('[data-ultimo-peso="'+id+'"]').forEach(function(el){
+      var exU=exPorId(id);
+      if(exU)el.outerHTML=cartaoUltimoPeso(exU);
+    });
+    document.querySelectorAll('[data-carga="'+id+'"]').forEach(function(inp){
+      inp.value=u?u.kg:"";
+    });
+    renderBiblioteca();
+  }
+  function salvarUltimoPeso(id,bruto){
+    var num=validarPeso(bruto);
+    if(num==null)return null;
+    var cargas=lerJSON("painel-cargas",{});
+    cargas[id]={kg:String(num),data:hojeISO()};
+    salvarJSON("painel-cargas",cargas);
+    atualizarReflexosPeso(id);
+    return cargas[id];
+  }
+  function apagarUltimoPeso(id){
+    var cargas=lerJSON("painel-cargas",{});
+    delete cargas[id];
+    salvarJSON("painel-cargas",cargas);
+    atualizarReflexosPeso(id);
+  }
+  function editorUltimoPesoHTML(ex){
+    var u=ultimoPeso(ex.id);
+    return '<div class="editor-peso"><div class="rot">'+(u?"Editar último peso":"Registrar último peso")+'</div>'
+      +'<div class="campo"><input type="text" inputmode="decimal" autocomplete="off" data-campo-peso value="'+(u?esc(fmtPeso(u.kg)):"")+'" placeholder="0" aria-label="Último peso em kg"><span class="unidade">kg</span></div>'
+      +'<p class="erro-msg" data-erro-peso role="alert"></p>'
+      +'<p class="dica">'+(u?"Ao salvar, a data vira a de hoje ("+esc(fmtDataPeso(hojeISO()))+").":"Primeiro registro: entra com a data de hoje, "+esc(fmtDataPeso(hojeISO()))+".")+'</p>'
+      +'<div class="acoes"><button type="button" data-cancelar-peso>Cancelar</button><button type="button" class="primario" data-salvar-peso>Salvar</button></div>'
+      +(u?'<button type="button" class="apagar" data-apagar-peso>Apagar registro</button>':"")
+      +'</div>';
+  }
+  function ligarEditorUltimoPeso(alvo,ex){
+    var area=alvo.querySelector('[data-area-peso="'+ex.id+'"]');
+    var feedback=alvo.querySelector("[data-peso-feedback]");
+    if(!area)return;
+    function mostrarCartao(){
+      area.innerHTML=cartaoUltimoPeso(ex,null,true);
+      area.querySelector("[data-editar-peso]").addEventListener("click",mostrarEditor);
+    }
+    function mostrarEditor(){
+      if(feedback)feedback.textContent="";
+      area.innerHTML=editorUltimoPesoHTML(ex);
+      var campo=area.querySelector("[data-campo-peso]");
+      var erro=area.querySelector("[data-erro-peso]");
+      function salvar(){
+        var registro=salvarUltimoPeso(ex.id,campo.value);
+        if(!registro){
+          erro.textContent="Digite um peso válido em kg, maior que zero. Nada foi salvo.";
+          erro.style.display="block";
+          campo.focus();
+          return;
+        }
+        if(feedback)feedback.textContent="Salvo: "+fmtPeso(registro.kg)+" kg em "+fmtDataPeso(registro.data)+". Biblioteca e guiado já refletem.";
+        mostrarCartao();
+      }
+      area.querySelector("[data-cancelar-peso]").addEventListener("click",mostrarCartao);
+      area.querySelector("[data-salvar-peso]").addEventListener("click",salvar);
+      campo.addEventListener("keydown",function(ev){
+        if(ev.key==="Enter")salvar();
+        if(ev.key==="Escape")mostrarCartao();
+      });
+      var apagar=area.querySelector("[data-apagar-peso]");
+      if(apagar)apagar.addEventListener("click",function(){
+        apagarUltimoPeso(ex.id);
+        if(feedback)feedback.textContent="Registro apagado. O cartão voltou para Sem registro ainda.";
+        mostrarCartao();
+      });
+      campo.focus();
+      campo.select();
+    }
+    mostrarCartao();
   }
   function pesoBiblioteca(ex){
     var u=ultimoPeso(ex.id);
@@ -2089,7 +2196,8 @@
     return telaTopo("Exercício")+'<div class="cartao" style="margin-top:0">'+demoComAlternancia(ex,"demo-detalhe")
       +'<h3 class="titulo-exercicio">'+esc(ex.nome)+'</h3>'
       +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span><span class="pilula">'+ex.series+' séries × '+esc(ex.reps)+' rep</span></p>'
-      +cartaoUltimoPeso(ex)
+      +'<div data-area-peso="'+ex.id+'">'+cartaoUltimoPeso(ex,null,true)+'</div>'
+      +'<p class="peso-feedback" data-peso-feedback role="status"></p>'
       +'<div class="controles"><button class="botao secundario" id="demo-play">Pausar demonstração</button>'
       +'<label class="sub" style="font-size:14px">Velocidade <select id="demo-velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.5">Rápida</option></select></label></div>'
       +'<h3>Como fazer</h3><ol class="passos">'+ex.passos.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ol>'
@@ -2308,6 +2416,7 @@
         var alvo=document.getElementById("detalhe-exercicio");
         alvo.innerHTML=detalheExercicio(ex);
         ligarAlternancias(alvo);
+        ligarEditorUltimoPeso(alvo,ex);
         var demo=document.getElementById("demo-detalhe");
         var video=demo.querySelector("video");
         document.getElementById("demo-play").addEventListener("click",function(){
