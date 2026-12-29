@@ -644,6 +644,30 @@
   .dia-linha .dia-direita .passos{display:block;font-size:13px;color:var(--suave);font-variant-numeric:tabular-nums}
   .dia-linha .seta{font-size:24px;color:#b7a98f;line-height:1}
   @media(max-width:380px){.media-cartao .valor{font-size:25px}.resumo-metrica .valor{font-size:19px}.dia-linha .dia-data{flex-basis:74px}.dia-linha{gap:8px;padding:12px}}
+
+  /* ===== Lupa de pesquisa global (previa aprovada 29/12/2026) ===== */
+  .lupa-global{position:fixed;top:calc(14px + env(safe-area-inset-top));right:max(14px,calc((100vw - 1080px)/2 + 18px));z-index:60;width:46px;height:46px;border:1px solid var(--linha);background:var(--cartao);border-radius:50%;display:grid;place-items:center;cursor:pointer;color:var(--oliva-escuro);box-shadow:var(--sombra);padding:0}
+  .lupa-global:active{background:var(--oliva-suave)}
+  .lupa-global svg{width:21px;height:21px;display:block}
+  .lupa-global.oculta{display:none}
+  .pesquisa-busca{display:flex;align-items:center;gap:10px;background:var(--cartao);border:2px solid var(--oliva);border-radius:16px;padding:0 8px 0 14px;margin-top:14px;min-height:56px}
+  .pesquisa-busca svg{width:20px;height:20px;color:var(--suave);flex:none}
+  .pesquisa-busca input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:inherit;font-size:17px;color:var(--tinta);height:52px;-webkit-appearance:none;appearance:none}
+  .pesquisa-busca input::-webkit-search-cancel-button{display:none}
+  .pesquisa-limpar{width:44px;height:44px;border:0;background:transparent;font-size:17px;color:var(--suave);cursor:pointer;flex:none;border-radius:50%}
+  .pesquisa-grupo{font-size:12px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--suave);margin:20px 2px 8px}
+  .pesquisa-resultado{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--cartao);border:1px solid var(--linha);border-radius:16px;padding:12px 14px;margin-top:8px;cursor:pointer;font:inherit;color:var(--tinta);min-height:56px}
+  .pesquisa-resultado:active{background:var(--oliva-suave)}
+  .pesquisa-resultado .info{flex:1;min-width:0}
+  .pesquisa-resultado b{display:block;font-size:15px;line-height:1.3;overflow-wrap:break-word}
+  .pesquisa-resultado small{color:var(--suave);font-size:13px;overflow-wrap:break-word}
+  .pesquisa-direita{margin-left:auto;text-align:right;flex:none}
+  .pesquisa-peso{display:block;font-weight:800;font-size:14px;margin-top:4px;white-space:nowrap}
+  .pesquisa-peso small{display:block;font-weight:600}
+  .pesquisa-seta{color:#b7a98f;font-size:24px;line-height:1}
+  .pesquisa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+  .pesquisa-chip{border:1px solid var(--linha);background:var(--cartao);border-radius:999px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;color:var(--tinta)}
+  .pesquisa-vazio{background:var(--cartao);border:1px dashed var(--linha);border-radius:16px;padding:18px;margin-top:16px;color:var(--suave);font-size:14px}
 </style>
 </head>
 <body>
@@ -2281,6 +2305,8 @@
     });
     var cab=document.querySelector(".cabecalho");
     if(cab)cab.style.display=abaAtual==="visao"?"":"none";
+    var lupa=document.getElementById("lupa-global");
+    if(lupa)lupa.classList.toggle("oculta",abaAtual==="pesquisa");
     var tela=estado.tela||"hub";
     paramAtual=estado.param||null;
     if(abaAtual==="treino"){
@@ -2302,9 +2328,10 @@
     var secao=document.querySelector('[data-secao="'+abaAtual+'"]');
     var existe=secao&&secao.querySelector('[data-tela="'+tela+'"]');
     mostrarTela(existe?tela:"hub");
+    if(abaAtual==="pesquisa")focarPesquisa();
   }
   function empurrarEstado(aba,tela,param){
-    var estado={aba:aba,tela:tela||"hub",param:param||null};
+    var estado={aba:aba,tela:tela||"hub",param:param||null,interno:true};
     var hash="#"+aba+(tela&&tela!=="hub"?"/"+tela+(param?"/"+param:""):"");
     try{history.pushState(estado,"",hash);}catch(e){}
     aplicarEstado(estado);
@@ -2321,13 +2348,123 @@
       document.querySelectorAll("#modo-treino [data-serie]").forEach(function(c){if(c.checked)marcadas++;});
       if(marcadas>0&&!window.confirm("Você já marcou "+marcadas+" série(s). Voltar mesmo assim? As cargas digitadas ficam salvas ao concluir, mas as marcações se perdem se sair agora."))return;
     }
-    if(history.state&&history.state.aba){history.back();}
+    if(history.state&&history.state.aba&&history.state.interno){history.back();}
+    else if(abaAtual==="pesquisa")empurrarEstado("visao","hub",null);
     else empurrarEstado(abaAtual,"hub",null);
   }
   window.addEventListener("popstate",function(ev){
     if(ev.state&&ev.state.aba)aplicarEstado(ev.state);
     else aplicarEstado({aba:"visao",tela:"hub"});
   });
+
+
+  /* ---------- lupa de pesquisa global ---------- */
+  var TELAS_PESQUISA=[
+    {nome:"Início",desc:"Hoje, KPIs e plano da semana",aba:"visao",tela:"hub"},
+    {nome:"Corpo",desc:"Bioimpedância, evolução e simulador",aba:"corpo",tela:"hub"},
+    {nome:"Por segmento",desc:"Massa e gordura por parte do corpo",aba:"corpo",tela:"segmento"},
+    {nome:"Evolução geral e exames",desc:"Histórico das bioimpedâncias",aba:"corpo",tela:"evolucao"},
+    {nome:"Simulador",desc:"Projeção de ganho de massa",aba:"corpo",tela:"simulador"},
+    {nome:"Recuperação",desc:"Sono, disposição e passos por período",aba:"recuperacao",tela:"hub"},
+    {nome:"Sono em detalhe",desc:"Fases e horários da noite",aba:"recuperacao",tela:"sono"},
+    {nome:"Sinais vitais",desc:"FC de repouso, variabilidade e temperatura",aba:"recuperacao",tela:"vitais"},
+    {nome:"Métrica em detalhe",desc:"Sono, disposição, FC e passos no período",aba:"recuperacao",tela:"metrica"},
+    {nome:"Lista de dias",desc:"Cada dia com sono, disposição e passos",aba:"recuperacao",tela:"dias"},
+    {nome:"Semana e histórico",desc:"Resumo semanal e coletas anteriores",aba:"recuperacao",tela:"semana"},
+    {nome:"Último mês",desc:"Resumo do mês e leituras práticas",aba:"recuperacao",tela:"ultimo-mes"},
+    {nome:"Pendências",desc:"O que ainda falta para afinar o plano",aba:"recuperacao",tela:"pendencias"},
+    {nome:"Treino",desc:"Hub de treinos e biblioteca",aba:"treino",tela:"hub"},
+    {nome:"Treinos prontos",desc:"13 rotinas por objetivo e nível",aba:"treino",tela:"prontos"},
+    {nome:"Monte seu treino",desc:"Criar treino com seus exercícios",aba:"treino",tela:"monte"},
+    {nome:"Biblioteca de exercícios",desc:"38 exercícios com vídeo certo e errado",aba:"treino",tela:"biblioteca"},
+    {nome:"Meus treinos salvos",desc:"Treinos que você montou e salvou",aba:"treino",tela:"salvos"},
+    {nome:"Histórico de treinos",desc:"Treinos concluídos no aparelho",aba:"treino",tela:"historico"},
+    {nome:"Registro",desc:"Peso corporal e alimentação do dia",aba:"registro",tela:"hub"},
+    {nome:"Peso corporal",desc:"Registrar peso e ver média semanal",aba:"registro",tela:"peso"},
+    {nome:"Alimentação",desc:"Proteína e calorias do dia",aba:"registro",tela:"alimentacao"}
+  ];
+  function normPesquisa(t){return String(t||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");}
+  function combinaPesquisa(texto,q){
+    var alvo=normPesquisa(texto);
+    return q.split(/\s+/).filter(Boolean).every(function(parte){return alvo.indexOf(parte)>-1;});
+  }
+  function buscarGlobal(bruto,cargas){
+    var q=normPesquisa(String(bruto||"").trim());
+    if(!q)return {vazio:true,exercicios:[],treinos:[],telas:[]};
+    function ordem(nome){
+      var n=normPesquisa(nome);
+      if(n.indexOf(q)===0)return 0;
+      if(n.indexOf(q)>-1)return 1;
+      return 2;
+    }
+    var exercicios=EXERCICIOS.filter(function(ex){
+      return combinaPesquisa(ex.nome+" "+ex.grupo+" "+ex.musculo+" "+ex.nivel,q);
+    }).sort(function(a,b){return ordem(a.nome)-ordem(b.nome);});
+    var treinos=TREINOS_PRONTOS.filter(function(t){
+      return combinaPesquisa(t.nome+" "+t.objetivo+" "+t.nivel,q);
+    }).sort(function(a,b){return ordem(a.nome)-ordem(b.nome);});
+    var telas=TELAS_PESQUISA.filter(function(t){
+      return combinaPesquisa(t.nome+" "+t.desc,q);
+    }).sort(function(a,b){return ordem(a.nome)-ordem(b.nome);});
+    return {vazio:false,exercicios:exercicios,treinos:treinos,telas:telas};
+  }
+  function linhaPesquisaExercicio(ex,cargas){
+    var u=ultimoPeso(ex.id,cargas);
+    return '<button type="button" class="pesquisa-resultado" data-pesquisa-exercicio="'+ex.id+'"><span class="info"><b>'+esc(ex.nome)+'</b><small>'+esc(ex.grupo)+' · '+esc(ex.musculo)+'</small></span>'
+      +'<span class="pesquisa-direita">'+tarjaNivel(ex)
+      +(u?'<span class="pesquisa-peso">'+esc(fmtPeso(u.kg))+' kg<small>último peso'+(u.data?' em '+esc(fmtDataPeso(u.data)):"")+'</small></span>':"")
+      +'</span></button>';
+  }
+  function linhaPesquisaTreino(t){
+    return '<button type="button" class="pesquisa-resultado" data-pesquisa-treino="'+t.id+'"><span class="info"><b>'+esc(t.nome)+'</b><small>'+esc(t.objetivo)+'</small></span>'
+      +'<span class="pesquisa-direita">'+tarjaNivel(t.nivel)+'</span></button>';
+  }
+  function linhaPesquisaTela(t,i){
+    return '<button type="button" class="pesquisa-resultado" data-pesquisa-tela="'+i+'"><span class="info"><b>'+esc(t.nome)+'</b><small>'+esc(t.desc)+'</small></span>'
+      +'<span class="pesquisa-direita pesquisa-seta" aria-hidden="true">›</span></button>';
+  }
+  function resultadosPesquisaHTML(bruto){
+    var cargas=lerJSON("painel-cargas",{});
+    var r=buscarGlobal(bruto,cargas);
+    if(r.vazio){
+      return '<p class="pesquisa-grupo">Sugestões rápidas</p><div class="pesquisa-chips">'
+        +["supino","perna","abdômen","costas","sono","proteína"].map(function(s){
+          return '<button type="button" class="pesquisa-chip" data-pesquisa-chip="'+esc(s)+'">'+esc(s)+'</button>';
+        }).join("")
+        +'</div><p class="pesquisa-grupo">Exercícios</p>'
+        +EXERCICIOS.slice(0,5).map(function(ex){return linhaPesquisaExercicio(ex,cargas);}).join("")
+        +'<p class="pesquisa-grupo">Telas do site</p>'
+        +TELAS_PESQUISA.slice(0,4).map(function(t){return linhaPesquisaTela(t,TELAS_PESQUISA.indexOf(t));}).join("");
+    }
+    if(!r.exercicios.length&&!r.treinos.length&&!r.telas.length){
+      return '<div class="pesquisa-vazio"><b>Nada encontrado para "'+esc(String(bruto).trim())+'".</b><br>Tente sem acento, com menos letras ou pelo grupo: "perna", "costas", "braço", "core".</div>';
+    }
+    return (r.exercicios.length?'<p class="pesquisa-grupo">Exercícios ('+r.exercicios.length+')</p>'
+        +r.exercicios.map(function(ex){return linhaPesquisaExercicio(ex,cargas);}).join(""):"")
+      +(r.treinos.length?'<p class="pesquisa-grupo">Treinos prontos ('+r.treinos.length+')</p>'
+        +r.treinos.map(linhaPesquisaTreino).join(""):"")
+      +(r.telas.length?'<p class="pesquisa-grupo">Telas do site ('+r.telas.length+')</p>'
+        +r.telas.map(function(t){return linhaPesquisaTela(t,TELAS_PESQUISA.indexOf(t));}).join(""):"");
+  }
+  function pesquisaHTML(){
+    return '<div class="tela-app ativa" data-tela="hub">'+telaTopo("Pesquisar")
+      +'<h2 class="tela-titulo">Pesquisar</h2>'
+      +'<p class="sub">Exercício, treino pronto ou tela do site, sem precisar de acento.</p>'
+      +'<div class="pesquisa-busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg>'
+      +'<input id="pesquisa-campo" type="search" placeholder="Exercício, treino ou tela" autocomplete="off" aria-label="Pesquisar no SmartBody">'
+      +'<button type="button" class="pesquisa-limpar" id="pesquisa-limpar" aria-label="Limpar pesquisa">✕</button></div>'
+      +'<div id="pesquisa-resultados"></div></div>';
+  }
+  function renderPesquisa(){
+    var campo=document.getElementById("pesquisa-campo");
+    var alvo=document.getElementById("pesquisa-resultados");
+    if(!campo||!alvo)return;
+    alvo.innerHTML=resultadosPesquisaHTML(campo.value);
+  }
+  function focarPesquisa(){
+    var campo=document.getElementById("pesquisa-campo");
+    if(campo){renderPesquisa();try{campo.focus({preventScroll:true});}catch(e){campo.focus();}}
+  }
 
   /* ---------- montagem ---------- */
   var abas=[["visao","Início","inicio"],["corpo","Corpo","corpo"],["recuperacao","Recuperação","coracao"],["treino","Treino","treino"],["registro","Registro","registro"]];
@@ -2340,6 +2477,8 @@
     +'<section data-secao="recuperacao" class="oculto">'+recuperacaoHTML()+'</section>'
     +'<section data-secao="treino" class="oculto">'+treinoHTML()+'</section>'
     +'<section data-secao="registro" class="oculto">'+registroHTML()+'</section>'
+    +'<section data-secao="pesquisa" class="oculto">'+pesquisaHTML()+'</section>'
+    +'<button type="button" class="lupa-global" id="lupa-global" aria-label="Pesquisar no SmartBody"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 L21 21"/></svg></button>'
     +'<p class="rodape">SmartBody · painel pessoal de acompanhamento · atualizado toda semana a partir do Google Health e das bioimpedâncias · última atualização em '+esc(P.atualizadoEm)+'</p>'
     +'<nav class="nav-inferior" aria-label="Navegação principal">'+abas.map(function(a,i){return '<button class="nav-item'+(i===0?" ativa":"")+'" data-aba="'+a[0]+'">'+icone(a[2])+'<span>'+a[1]+'</span></button>';}).join("")+'</nav>';
 
@@ -2420,7 +2559,40 @@
     });
   }
   ligarExercicios();
+  document.getElementById("lupa-global").addEventListener("click",function(){
+    empurrarEstado("pesquisa","hub",null);
+  });
+  document.getElementById("pesquisa-campo").addEventListener("input",renderPesquisa);
+  document.getElementById("pesquisa-limpar").addEventListener("click",function(){
+    var campo=document.getElementById("pesquisa-campo");
+    campo.value="";renderPesquisa();campo.focus();
+  });
+  renderPesquisa();
   document.addEventListener("click",function(ev){
+    var chip=ev.target.closest?ev.target.closest("[data-pesquisa-chip]"):null;
+    if(chip){
+      var campoChip=document.getElementById("pesquisa-campo");
+      campoChip.value=chip.getAttribute("data-pesquisa-chip");
+      renderPesquisa();campoChip.focus();return;
+    }
+    var resEx=ev.target.closest?ev.target.closest("[data-pesquisa-exercicio]"):null;
+    if(resEx){
+      var exRes=exPorId(resEx.getAttribute("data-pesquisa-exercicio"));
+      if(exRes){abrirExercicioSemNavegar(exRes);irParaTela("exercicio",exRes.id);}
+      return;
+    }
+    var resTr=ev.target.closest?ev.target.closest("[data-pesquisa-treino]"):null;
+    if(resTr){
+      var trRes=prontoPorId(resTr.getAttribute("data-pesquisa-treino"));
+      if(trRes)abrirDetalhePronto(trRes);
+      return;
+    }
+    var resTela=ev.target.closest?ev.target.closest("[data-pesquisa-tela]"):null;
+    if(resTela){
+      var telaRes=TELAS_PESQUISA[+resTela.getAttribute("data-pesquisa-tela")];
+      if(telaRes)empurrarEstado(telaRes.aba,telaRes.tela,null);
+      return;
+    }
     var irAba=ev.target.closest?ev.target.closest("[data-ir-aba-tela]"):null;
     if(irAba){var partes=irAba.getAttribute("data-ir-aba-tela").split(":");irPara(partes[0],partes[1]);return;}
     var ir=ev.target.closest?ev.target.closest("[data-ir-tela]"):null;
@@ -2430,7 +2602,7 @@
   });
   (function(){
     var partes=(location.hash||"").replace(/^#/,"").split("/").filter(Boolean);
-    var abasValidas=["visao","corpo","recuperacao","treino","registro"];
+    var abasValidas=["visao","corpo","recuperacao","treino","registro","pesquisa"];
     var abaIni=abasValidas.indexOf(partes[0])>=0?partes[0]:"visao";
     var estadoIni={aba:abaIni,tela:partes[1]||"hub",param:partes[2]||null};
     try{history.replaceState(estadoIni,"","#"+abaIni+(estadoIni.tela!=="hub"?"/"+estadoIni.tela+(estadoIni.param?"/"+estadoIni.param:""):""));}catch(e){}
