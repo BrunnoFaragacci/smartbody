@@ -33,7 +33,6 @@
   .breadcrumb{color:var(--suave);font-size:13px;margin-bottom:10px}
   .topo{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-start;justify-content:space-between}
   .selo{display:inline-block;padding:5px 12px;border-radius:999px;font-size:13px;font-weight:600}
-  .selo-recuperacao{background:var(--ambar-suave);color:var(--ambar)}
   .selo-bio{background:var(--terracota-suave);color:var(--terracota)}
   .meta{color:var(--suave);font-size:13px;text-align:right}
   .abas{display:flex;gap:22px;flex-wrap:wrap;border-bottom:1px solid var(--linha);margin-top:18px;position:sticky;top:0;background:var(--fundo);z-index:20;padding-top:8px}
@@ -230,8 +229,6 @@
   .cabecalho h1{font-size:clamp(36px,9vw,46px);letter-spacing:-.01em;margin:2px 0 6px;color:#26221c}
   .objetivo{max-width:560px;font-size:15px}
   .status-linha{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 2px}
-  .selo-status{background:#e3edd9;color:#4c5c33;display:inline-flex;align-items:center;gap:7px;padding:6px 13px}
-  .ponto-status{width:8px;height:8px;border-radius:50%;background:#6d8150}
   /* cartoes */
   .cartao{border:1px solid rgba(240,231,216,.7);border-radius:22px;padding:22px;margin-top:18px;box-shadow:var(--sombra)}
   .cartao h2{font-size:24px}
@@ -512,11 +509,6 @@
   .tela-topo-titulo{position:absolute;left:50%;transform:translateX(-50%);font-weight:700;font-size:17px;white-space:nowrap;pointer-events:none}
   .hub-titulo{font-family:var(--serif);font-size:36px;font-weight:600;margin:4px 0 2px;color:#26221c}
   .hub-sub{color:var(--suave);margin:0 0 16px}
-  .aviso-repouso{display:flex;gap:14px;background:#e7edda;border:1px solid #d8e2c6;border-radius:20px;padding:18px;margin-bottom:18px}
-  .aviso-repouso .aviso-icone{width:30px;height:30px;flex:0 0 30px;border-radius:50%;background:#5c6b3c;color:#fff;display:flex;align-items:center;justify-content:center}
-  .aviso-repouso .aviso-icone .icone{width:18px;height:18px}
-  .aviso-repouso strong{display:block;font-size:16.5px;margin-bottom:2px}
-  .aviso-repouso p{margin:0;font-size:14.5px;color:#46523a}
   .hub-entrada{width:100%;display:flex;align-items:center;gap:16px;text-align:left;background:#fffefb;border:1px solid rgba(240,231,216,.8);border-radius:20px;box-shadow:var(--sombra);padding:16px 18px;margin-top:14px;cursor:pointer;min-height:84px}
   .hub-entrada:active{transform:scale(.99)}
   .hub-entrada .entrada-icone{width:54px;height:54px;flex:0 0 54px;border-radius:50%;background:var(--oliva-escuro);color:#fff;display:flex;align-items:center;justify-content:center}
@@ -525,11 +517,6 @@
   .hub-entrada .entrada-nome{display:block;font-weight:700;font-size:18px;line-height:1.25}
   .hub-entrada .entrada-desc{display:block;color:var(--suave);font-size:14px;margin-top:2px}
   .hub-entrada .seta{font-size:28px;color:#b7a98f;line-height:1;flex:0 0 auto}
-  .hub-sugerido{margin-top:26px;background:#fffefb;border:1px solid rgba(240,231,216,.8);border-radius:20px;box-shadow:var(--sombra);padding:18px}
-  .hub-sugerido .rotulo-sugerido{color:var(--suave);font-size:14px}
-  .hub-sugerido .nome-sugerido{font-family:var(--serif);font-size:23px;font-weight:600;margin:4px 0 2px}
-  .hub-sugerido .linha-sugerido{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:10px}
-  .hub-sugerido .linha-sugerido .sub{flex:1;min-width:140px}
   .breadcrumb-tela{color:var(--suave);font-size:13.5px;margin:0 0 2px}
   .tela-titulo{font-family:var(--serif);font-size:34px;font-weight:600;margin:0 0 4px;color:#26221c}
   .acoes-fixas{position:fixed;left:0;right:0;bottom:calc(76px + env(safe-area-inset-bottom));z-index:40;padding:12px 16px;background:linear-gradient(to top,rgba(250,246,238,.98) 78%,rgba(250,246,238,0));pointer-events:none}
@@ -560,7 +547,7 @@
   h3{font-weight:700;font-size:16px;letter-spacing:-.01em}
   .hub-titulo,.tela-titulo{font-weight:800;letter-spacing:-.025em}
   .hub-titulo{font-size:38px}.tela-titulo{font-size:32px}
-  .pronto-nome,.hub-sugerido .nome-sugerido{font-weight:800;letter-spacing:-.015em}
+  .pronto-nome{font-weight:800;letter-spacing:-.015em}
   .titulo-exercicio{font-weight:800;letter-spacing:-.02em}
   .destaque .grande{font-weight:800}
   .kpi .valor,.vital .valor{font-weight:800;letter-spacing:-.02em}
@@ -1405,7 +1392,7 @@
      descricao:"Para dias de pouco tempo: só 4 movimentos que rendem muito — empurrar, puxar, pernas e ombros — em cerca de meia hora.",
      itens:[{exercicioId:"supino-maquina",series:3,reps:"10–12"},{exercicioId:"puxada-alta",series:3,reps:"10–12"},{exercicioId:"leg-press",series:4,reps:"10–12"},{exercicioId:"elevacao-lateral",series:3,reps:"12–15"}]},
     {id:"retorno-pos-pausa",nome:"Retorno pós-pausa",objetivo:"Corpo todo",nivel:"Iniciante",
-     descricao:"Para retomar depois de uma pausa — e só depois da liberação médica. Cargas bem leves, máquinas guiadas e descanso generoso: é para reativar o corpo, não para forçar. Se sentir dor, pare.",
+     descricao:"Para retomar depois de uma pausa. Cargas bem leves, máquinas guiadas e descanso generoso: é para reativar o corpo, não para forçar. Se sentir dor, pare.",
      itens:[{exercicioId:"supino-maquina",series:2,reps:"10–12",descanso:90},{exercicioId:"remada-maquina",series:2,reps:"10–12",descanso:90},{exercicioId:"cadeira-extensora",series:2,reps:"10–12",descanso:90},{exercicioId:"mesa-flexora",series:2,reps:"10–12",descanso:90},{exercicioId:"elevacao-lateral",series:2,reps:"12–15",descanso:90},{exercicioId:"triceps-polia",series:2,reps:"10–12",descanso:90}]},
     {id:"abdomen-em-foco",nome:"Abdômen em foco",objetivo:"Abdômen",nivel:"Médio",
      descricao:"Para fortalecer o abdômen e o core por completo: frente, parte inferior, laterais e estabilidade, em cerca de 20 minutos. Técnica e respiração valem mais que velocidade — se a lombar reclamar, reduza a amplitude.",
@@ -1786,14 +1773,14 @@
   function inicioHTML(){
     var disp=P.kpis.filter(function(k){return k.rotulo==="Disposição";})[0]||{valor:"—"};
     var fc=P.kpis.filter(function(k){return k.rotulo==="FC de repouso";})[0]||{valor:"—"};
-    return '<div class="cartao-hoje"><p class="rotulo">Hoje · '+esc(P.statusLabel)+'</p>'
-      +'<div class="veredito">Repouso e recuperação</div>'
-      +'<p class="sub">'+esc(P.statusDetail)+' Nada de antecipar: o foco agora é sono, proteína e recuperação.</p>'
+    return '<div class="cartao-hoje"><p class="rotulo">Hoje</p>'
+      +'<div class="veredito">Sono e proteína em foco</div>'
+      +'<p class="sub">Os registros de sono pararam em 24/12. Voltar a dormir com o relógio e estabilizar a janela em 7h30 a 8h é o passo da semana, com proteína de 140 a 155 g por dia.</p>'
       +'<div class="mini-indicadores">'
       +'<div class="mini-ind"><span class="rotulo">Sono</span><span class="valor">'+esc(P.sonoDetalhe.duracao)+'</span></div>'
       +'<div class="mini-ind"><span class="rotulo">Disposição</span><span class="valor">'+esc(disp.valor)+'</span></div>'
       +'<div class="mini-ind"><span class="rotulo">FC repouso</span><span class="valor">'+esc(fc.valor)+'</span></div></div>'
-      +'<button class="botao secundario" data-hub-sugerido="retorno-pos-pausa">Ver treino de retorno (após a liberação)</button></div>'
+      +'<button class="botao secundario" data-ir-aba-tela="treino:prontos">Ver treinos prontos</button></div>'
       +'<button class="bio-destaque" data-ir-aba-tela="corpo:evolucao" aria-label="Abrir evolução e exames">'
       +'<span class="linha"><span class="rotulo">Próxima bioimpedância</span><span class="selo-faltam">'+(diasBio>0?"Faltam "+diasBio+" dias":diasBio===0?"É hoje":"Data já passou")+'</span></span>'
       +'<span class="bio-data" style="display:block">Agendada para '+esc(P.proximaBio.data.slice(0,5))+'</span>'
@@ -2155,23 +2142,14 @@
   }
   function treinoHTML(){
     var grupos=["Todos","Peito","Costas","Pernas","Ombros","Braços","Core"];
-    var sugerido=prontoPorId("retorno-pos-pausa");
     return '<div class="tela-treino ativa" data-tela="hub">'
       +'<h2 class="hub-titulo">Treino</h2><p class="hub-sub">Sua rotina e evolução</p>'
-      +'<div class="aviso-repouso"><span class="aviso-icone">'+icone("info")+'</span><div>'
-      +'<strong>Agora é repouso</strong>'
-      +'<p>'+esc(P.statusDetail)+' Esta área fica pronta para você começar assim que tiver a liberação médica — nada de antecipar.</p>'
-      +'<p style="margin-top:6px">Divisão sugerida de 4 dias, montada a partir da sua bioimpedância: braços um pouco atrás do resto e lado esquerdo menor, por isso há trabalho unilateral extra para ele (treinos A–D em Treinos prontos).</p>'
-      +'</div></div>'
+      +'<p class="sub">Divisão sugerida de 4 dias, montada a partir da sua bioimpedância: braços um pouco atrás do resto e lado esquerdo menor, por isso há trabalho unilateral extra para ele (treinos A a D em Treinos prontos).</p>'
       +hubEntrada("prontos","treino","Treinos prontos",TREINOS_PRONTOS.length+" rotinas por objetivo e nível")
       +hubEntrada("monte","editar","Monte seu treino","Escolha e ordene exercícios")
       +hubEntrada("biblioteca","play","Biblioteca de exercícios",EXERCICIOS.length+" movimentos em vídeo, certo e errado")
       +hubEntrada("salvos","salvo","Meus treinos salvos","Suas rotinas personalizadas")
       +hubEntrada("historico","historico","Histórico","Sessões e cargas anteriores")
-      +(sugerido?'<div class="hub-sugerido"><span class="rotulo-sugerido">Sugerido para a volta, após a liberação médica</span>'
-        +'<div class="nome-sugerido">'+esc(sugerido.nome)+'</div>'
-        +'<div class="linha-sugerido"><span class="sub">'+esc(metaDoTreino(sugerido))+'</span>'
-        +'<button class="botao" data-hub-sugerido="'+sugerido.id+'">Ver treino</button></div></div>':"")
       +'</div>'
       +prontosHTML()
       +monteHTML()
@@ -2356,8 +2334,7 @@
   document.getElementById("app").innerHTML=
     '<header class="cabecalho"><p class="marca"><span class="marca-icone" aria-hidden="true">S</span><span>Smart<span class="marca-destaque">Body</span></span></p><p class="saudacao">Olá, Brunno · atualizado em '+esc(P.atualizadoEm)+'</p><h1>Início</h1>'
     +'<p class="sub objetivo">'+esc(P.objetivo)+'</p>'
-    +'<p class="status-linha"><span class="selo selo-status"><span class="ponto-status"></span>'+esc(P.statusLabel)+'</span>'
-    +'<span class="sub" style="font-size:13px">Próxima análise: '+esc(P.proximaAnalise)+'</span></p></header>'
+    +'<p class="status-linha"><span class="sub" style="font-size:13px">Próxima análise: '+esc(P.proximaAnalise)+'</span></p></header>'
     +'<section data-secao="visao">'+inicioHTML()+'</section>'
     +'<section data-secao="corpo" class="oculto">'+corpoHTML()+'</section>'
     +'<section data-secao="recuperacao" class="oculto">'+recuperacaoHTML()+'</section>'
@@ -2450,8 +2427,6 @@
     if(ir){irParaTela(ir.getAttribute("data-ir-tela"));return;}
     var voltar=ev.target.closest?ev.target.closest("[data-voltar]"):null;
     if(voltar){voltarTela();return;}
-    var sug=ev.target.closest?ev.target.closest("[data-hub-sugerido]"):null;
-    if(sug){var t=prontoPorId(sug.getAttribute("data-hub-sugerido"));if(t)abrirDetalhePronto(t);}
   });
   (function(){
     var partes=(location.hash||"").replace(/^#/,"").split("/").filter(Boolean);

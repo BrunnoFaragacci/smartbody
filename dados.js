@@ -1,10 +1,8 @@
 // Dados do painel — atualizado semanalmente (sábados) a partir do Google Health e das bioimpedâncias.
 window.PAINEL = {
-  atualizadoEm: "20/12/2026",
-  proximaAnalise: "26/12/2026",
+  atualizadoEm: "27/12/2026",
+  proximaAnalise: "02/01/2027",
   objetivo: "Ganhar massa muscular com ganho limpo, sem deixar o percentual de gordura disparar.",
-  statusLabel: "Em recuperação",
-  statusDetail: "Procedimento estético na orelha em 17/12/2026 · repouso de 10 dias, até cerca de 27/12/2026. Sem treino até a liberação médica.",
   proximaBio: {
     data: "09/01/2027",
     janela: "05 a 12/01/2027",
@@ -14,9 +12,9 @@ window.PAINEL = {
     { rotulo: "Peso", valor: "71,0 kg", detalhe: "+1,6 kg desde setembro", tom: "neutro" },
     { rotulo: "Massa muscular", valor: "31,4 kg", detalhe: "+0,6 kg em 74 dias", tom: "bom" },
     { rotulo: "Gordura corporal", valor: "21,7%", detalhe: "estável (+0,2 p.p.)", tom: "atencao" },
-    { rotulo: "Sono (última noite)", valor: "5h46", detalhe: "pontuação 76 · noite curta", tom: "atencao" },
-    { rotulo: "Disposição", valor: "39", detalhe: "moderada, em queda no repouso", tom: "atencao" },
-    { rotulo: "FC de repouso", valor: "79 bpm", detalhe: "variabilidade 25 ms", tom: "atencao" }
+    { rotulo: "Sono (última noite)", valor: "sem dados", detalhe: "desde 24/12 · último registro 23/12: 5h55 (78)", tom: "atencao" },
+    { rotulo: "Disposição", valor: "sem dados", detalhe: "hoje sem leitura · última: 25 em 23/12", tom: "atencao" },
+    { rotulo: "FC de repouso", valor: "80 bpm", detalhe: "24/12 · média da semana 80 bpm · sem dados desde 25/12", tom: "atencao" }
   ],
   exames: [
     { data: "04/09/2026", rotulo: "Setembro", peso: 69.4, musculo: 30.8, gorduraPct: 21.5, gorduraKg: 14.9, visceral: 6, inbody: 74, tmb: 1547 },
@@ -40,58 +38,57 @@ window.PAINEL = {
     leitura: "O ganho veio mais do tronco (+0,40 kg) e do lado direito. Braço e perna esquerdos quase não mexeram — vale um exercício unilateral a mais para o lado esquerdo quando o treino voltar, sem obsessão: bioimpedância tem margem de erro."
   },
   semana: {
-    titulo: "Semana até 20/12/2026",
+    titulo: "Semana até 27/12/2026",
     itens: [
-      { rotulo: "Sono", valor: "5h46 · pontuação 76", nota: "Noite de 19 para 20/12 curta e tarde (03:20–09:10). No mês, a média é 6h06 e pontuação 74 — o ritmo irregular segue sendo o gargalo." },
-      { rotulo: "Recuperação", valor: "Disposição 39 · FC repouso 79 bpm · variabilidade 25 ms", nota: "Leitura de 20/12, no repouso pós-procedimento. FC de repouso subindo e variabilidade baixa no fim do mês — tendência de cansaço acumulado, não diagnóstico." },
-      { rotulo: "Treino", valor: "Semana até 19/12: 5 de 5 dias com exercício · cardio 89% (369 de 412)", nota: "Semana anterior: 3 sessões de força de 30–39 min e 1 tênis intenso. Agora, repouso total até ~27/12." }
+      { rotulo: "Sono", valor: "Média de 5h36 e pontuação 72 nas 3 noites registradas (21 a 23/12)", nota: "21/12: 4h26 (56), 22/12: 6h27 (81), 23/12: 5h55 (78). De 24 a 27/12 o app está sem dados de sono, então a noite passada não tem leitura. Sono curto e irregular segue o gargalo." },
+      { rotulo: "Recuperação", valor: "Disposição 57, 25 e 25 (21 a 23/12) · FC repouso média 80 bpm · variabilidade média 28 ms", nota: "Hoje os sinais vitais estão 0 de 5, sem dados. Últimos valores: FC de repouso 80 bpm em 24/12 e variabilidade 24 ms em 23/12. Tendência de recuperação exigida, não diagnóstico." },
+      { rotulo: "Movimento", valor: "23.498 passos de 21 a 26/12 (média de 3.916/dia) · exercício em 21 a 24/12", nota: "Registros da semana: tênis de 29 min em 23/12 e de 1h03 em 24/12, ciclismo e caminhada curtos, sem força registrada. Em 25 e 26/12 não houve exercício registrado. Semana nova começa com cardio 0 de 399." }
     ]
   },
   insight: {
-    titulo: "O sono irregular é o gargalo do mês",
-    corpo: "O ganho até aqui foi limpo: +0,6 kg de músculo em 74 dias com o percentual de gordura estável. O que segura o próximo salto não é treino nem comida — é a regularidade do sono. A noite de 19 para 20/12 foi de 5h46 (dormiu 03:20), a média do mês é 6h06 e a disposição caiu para 39 — é a conta do sono curto e irregular. E a gordura segue concentrada no tronco (8,1 kg), o que pede ganho bem limpo daqui pra frente."
+    titulo: "Sono curto e falha de registros",
+    corpo: "Nas 3 noites com leitura, o sono médio foi de 5h36 com pontuação 72, abaixo da média do mês até 20/12 (6h06 e 74), e a disposição caiu para 25 em 22 e 23/12. Desde 24/12 o app não registra sono, disposição nem sinais vitais, o que impede fechar a leitura da recuperação. A FC de repouso ficou em 79 a 80 bpm nos dias com dados, acima da média de 75 bpm do mês anterior. O passo da semana é voltar a registrar o sono com o relógio à noite e estabilizar a janela de sono."
   },
   plano: [
-    "Repouso até cerca de 27/12/2026 — sem treino até a liberação médica.",
-    "Proteína de 140–155 g/dia, inclusive no repouso, com calorias perto da manutenção para preservar massa muscular.",
-    "Sono regular: janela estável de 7h30–8h, também nos dias úteis.",
-    "Após a liberação: 4 sessões de força de 45–60 min (ou 3 mais completas), registrando cargas e progressão.",
-    "Ganho limpo: superávit máximo de +150–200 kcal, mirando +0,1 a +0,2 kg/semana e cintura estável."
+    "Voltar a dormir com o relógio para retomar os registros de sono, que pararam em 24/12.",
+    "Sono regular: janela estável de 7h30 a 8h, também nos dias úteis, mirando sair da média de 5h36 desta semana.",
+    "Proteína de 140 a 155 g por dia, com calorias perto da manutenção até haver tendência de peso.",
+    "Retomar força de forma progressiva, registrando cargas, e manter o ganho limpo com superávit máximo de 150 a 200 kcal."
   ],
   historico: [
-    { data: "19/12/2026", sono: "7h51 (88)", disposicao: 45, fcRepouso: 76, variabilidade: 25, cardio: "89%", resumo: "Primeira coleta. Em recuperação pós-procedimento; gargalo é o sono irregular." }
+    { data: "19/12/2026", sono: "7h51 (88)", disposicao: 45, fcRepouso: 76, variabilidade: 25, cardio: "89%", resumo: "Primeira coleta. Em recuperação pós-procedimento; gargalo é o sono irregular." },
+    { data: "27/12/2026", sono: "sem dados desde 24/12 (último: 5h55, 78, em 23/12)", disposicao: "sem dados (última: 25)", fcRepouso: 80, variabilidade: 24, cardio: "0% (semana nova)", resumo: "Coleta da análise que falhou em 26/12. Sono médio de 5h36 nas 3 noites registradas, disposição baixa e registros interrompidos desde 24/12. Liberação do repouso não confirmada." }
   ],
   pendencias: [
     "Peso atual e média semanal (para ajustar calorias com tendência, não com leitura isolada).",
     "Proteína e calorias reais da dieta atual.",
-    "Divisão do treino e cargas/progressão.",
-    "Confirmação da liberação médica após o repouso."
+    "Divisão do treino e cargas/progressão."
   ],
   sonoDetalhe: {
-    data: "Noite de 19 para 20/12/2026",
-    duracao: "5h46", pontuacao: 76, mediaMes: 74,
-    dormiu: "03:20", acordou: "09:10",
+    data: "Última noite com dados: 23/12/2026 (sem dados de 24 a 27/12)",
+    duracao: "5h55", pontuacao: 78, mediaMes: 74,
+    dormiu: "23:58", acordou: "06:06",
     fases: [
-      { nome: "Profundo", minutos: 106, rotulo: "1h46", cor: "#43512c" },
-      { nome: "REM", minutos: 54, rotulo: "54 min", cor: "#c0562f" },
-      { nome: "Leve + acordado", minutos: 186, rotulo: "3h06", cor: "#9aa87c" }
+      { nome: "Profundo", minutos: 80, rotulo: "1h20", cor: "#43512c" },
+      { nome: "REM", minutos: 35, rotulo: "35 min", cor: "#c0562f" },
+      { nome: "Leve", minutos: 240, rotulo: "4h", cor: "#9aa87c" }
     ],
-    nota: "Noite curta e fora da rotina (03:20–09:10), no repouso pós-procedimento. O profundo foi bom (1h46), mas o REM ficou em 54 min. No mês, a média é 6h06 e pontuação 74 — regularidade é o gargalo, não a qualidade das fases."
+    nota: "Noite de 23/12 com tempo na cama de 6h08, eficácia de 96% e 13 min acordado. Na semana, as noites registradas foram 4h26 (56), 6h27 (81) e 5h55 (78), média de 5h36 e pontuação 72. De 24 a 27/12 não há dados de sono no app."
   },
   sinaisVitais: [
-    { nome: "Frequência respiratória", valor: "16 rpm", faixa: true },
-    { nome: "FC de repouso", valor: "79 bpm", faixa: true },
-    { nome: "Variabilidade (VFC)", valor: "25 ms", faixa: true },
-    { nome: "Temperatura da pele", valor: "−0,1 °C", faixa: true },
+    { nome: "Frequência respiratória", valor: "16 rpm (23/12)", faixa: true },
+    { nome: "FC de repouso", valor: "80 bpm (24/12)", faixa: true },
+    { nome: "Variabilidade (VFC)", valor: "24 ms (23/12)", faixa: true },
+    { nome: "Temperatura da pele", valor: "+0,4 °C (23/12)", faixa: true },
     { nome: "Oxigênio no sangue", valor: "não monitorado", faixa: false }
   ],
   treinoCardio: {
-    planoApp: "Consolidação e Eficiência",
-    cardioFeito: 369, cardioMeta: 412, cardioPct: 89,
-    passosMetaSemana: 17000,
-    sessoesForcaMeta: "4 sessões de força de 30+ min (em espera durante o repouso)",
-    diasExercicio: "5 de 5",
-    nota: "Semana anterior: 3 sessões de força de 30–39 min e 1 tênis intenso. Semana de 6–12/12 foi de pico de volume, com meta de 5 sessões de 45+ min."
+    planoApp: "Reintrodução Progressiva de Carga e Volume (sugestão do app)",
+    cardioFeito: 0, cardioMeta: 399, cardioPct: 0,
+    passosMetaSemana: 20000,
+    sessoesForcaMeta: "3 sessões de força de 40+ min (sugestão do app)",
+    diasExercicio: "0 de 5 (semana nova)",
+    nota: "Semana de 20 a 26/12: 5 de 5 dias com exercício e 9 registros, com tênis em 23/12 (29 min) e 24/12 (1h03), ciclismo e caminhada curtos e nenhuma força registrada. Em 25 e 26/12 não houve exercício registrado."
   },
   simulador: { pesoAtual: 71.0, musculoAtual: 31.4, gorduraPctAtual: 21.7 },
   ultimoMes: {
@@ -154,6 +151,13 @@ window.PAINEL = {
     {"data": "2026-12-17", "sonoMin": 338, "sonoPontos": 76, "dormiu": "01:00", "acordou": "06:41", "disposicao": 56, "fcRepouso": 74, "vfc": 30, "passos": 6760, "exercicio": "Caminhada 19min"},
     {"data": "2026-12-18", "sonoMin": 349, "sonoPontos": 70, "dormiu": "01:10", "acordou": "07:08", "disposicao": 47, "fcRepouso": 75, "vfc": 25, "passos": 3114, "exercicio": null},
     {"data": "2026-12-19", "sonoMin": 471, "sonoPontos": 88, "dormiu": "00:06", "acordou": "08:02", "disposicao": 45, "fcRepouso": 76, "vfc": 25, "passos": 2980, "exercicio": null},
-    {"data": "2026-12-20", "sonoMin": 346, "sonoPontos": 76, "dormiu": "03:20", "acordou": "09:10", "disposicao": 39, "fcRepouso": 79, "vfc": 25, "passos": 2530, "exercicio": "Caminhada 20min"}
+    {"data": "2026-12-20", "sonoMin": 346, "sonoPontos": 76, "dormiu": "03:20", "acordou": "09:10", "disposicao": 39, "fcRepouso": 79, "vfc": 25, "passos": 3030, "exercicio": "Caminhada 20min"},
+    {"data": "2026-12-21", "sonoMin": 266, "sonoPontos": 56, "dormiu": "01:58", "acordou": "06:42", "disposicao": 57, "fcRepouso": 79, "vfc": 32, "passos": 3039, "exercicio": "Motorcycle 13min"},
+    {"data": "2026-12-22", "sonoMin": 387, "sonoPontos": 81, "dormiu": "00:52", "acordou": "07:21", "disposicao": 25, "fcRepouso": 80, "vfc": 27, "passos": 4139, "exercicio": "Ciclismo 11min + Ciclismo 10min"},
+    {"data": "2026-12-23", "sonoMin": 355, "sonoPontos": 78, "dormiu": "23:58", "acordou": "06:06", "disposicao": 25, "fcRepouso": 80, "vfc": 24, "passos": 5031, "exercicio": "Tênis 29min + Caminhada 18min + Motorcycle 10min"},
+    {"data": "2026-12-24", "sonoMin": null, "sonoPontos": null, "dormiu": null, "acordou": null, "disposicao": null, "fcRepouso": 80, "vfc": null, "passos": 6281, "exercicio": "Tênis 1h03 + Ciclismo 14min"},
+    {"data": "2026-12-25", "sonoMin": null, "sonoPontos": null, "dormiu": null, "acordou": null, "disposicao": null, "fcRepouso": null, "vfc": null, "passos": 1968, "exercicio": null},
+    {"data": "2026-12-26", "sonoMin": null, "sonoPontos": null, "dormiu": null, "acordou": null, "disposicao": null, "fcRepouso": null, "vfc": null, "passos": 3040, "exercicio": null},
+    {"data": "2026-12-27", "sonoMin": null, "sonoPontos": null, "dormiu": null, "acordou": null, "disposicao": null, "fcRepouso": null, "vfc": null, "passos": 0, "exercicio": null}
   ]
 };
