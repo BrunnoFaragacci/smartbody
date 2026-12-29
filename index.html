@@ -139,7 +139,6 @@
   .serie-linha{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 0;border-bottom:1px dashed var(--linha)}
   .serie-linha input[type=number]{width:82px;padding:7px;border:1px solid var(--linha);border-radius:9px;font:inherit}
   .serie-linha input[type=checkbox]{width:19px;height:19px;accent-color:var(--oliva)}
-  .timer{font-family:var(--serif);font-size:42px;text-align:center}
   .rodape{color:var(--suave);font-size:13px;text-align:center;margin-top:34px}
   .oculto{display:none}
   /* animações das demonstrações */
@@ -324,11 +323,20 @@
   .serie-linha{min-height:56px;border-bottom:1px solid #f3ecdd;gap:12px}
   .serie-linha input[type=checkbox]{width:26px;height:26px;accent-color:#5c6b3c;flex:0 0 auto}
   .serie-linha label{display:inline-flex;align-items:center;gap:9px;min-height:44px}
-  .descanso-card{display:flex;gap:18px;align-items:center;background:#fffefb;border:1px solid rgba(240,231,216,.8);border-radius:20px;box-shadow:var(--sombra);padding:16px 18px;margin-top:20px}
-  .descanso-card.oculto{display:none}
-  .descanso-anel{position:relative;width:88px;height:88px;flex:0 0 88px}
-  .descanso-anel svg{width:88px;height:88px}
-  .descanso-anel span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:19px;font-variant-numeric:tabular-nums}
+  .ultimo-peso{display:flex;align-items:center;gap:14px;background:var(--oliva-suave);border:1px solid #d5dcb8;border-radius:16px;padding:14px 16px;margin-top:14px}
+  .ultimo-peso .icone{width:44px;height:44px;flex:0 0 44px;border-radius:12px;background:var(--oliva);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:19px}
+  .ultimo-peso .rot{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--oliva-escuro);font-weight:700}
+  .ultimo-peso .val{font-size:24px;font-weight:800;line-height:1.15;font-variant-numeric:tabular-nums}
+  .ultimo-peso .val small{font-size:14px;color:var(--suave);font-weight:600}
+  .ultimo-peso.vazio{background:#fff;border-style:dashed}
+  .ultimo-peso.vazio .icone{background:#efe6d4;color:var(--suave)}
+  .ultimo-peso.vazio .rot{color:var(--suave)}
+  .ultimo-peso.vazio .val{font-size:18px;color:var(--suave)}
+  .ex-direita{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto;align-self:stretch;margin-left:auto}
+  .ex-peso{text-align:right;margin-top:auto}
+  .ultimo-peso>div{min-width:0}
+  .ex-peso b{color:var(--oliva-escuro);font-size:16px;display:block;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .ex-peso span{color:var(--suave);font-size:11.5px;display:block;white-space:nowrap}
   .progresso-treino{margin-top:20px;font-size:14px;color:var(--suave)}
   /* demais blocos */
   .vital,.mini-cartao,.divisao,.seg{border:1px solid rgba(240,231,216,.8);box-shadow:var(--sombra);border-radius:18px}
@@ -400,7 +408,6 @@
     .ex-mini .info{flex:1 1 140px}
     .seg-palco .silhueta-img{height:400px}
     .rosca-wrap,.anel-wrap{justify-content:center}
-    .descanso-card{gap:14px}
     .serie-linha{gap:8px}
   }
 
@@ -445,12 +452,11 @@
   input,select,textarea{font:inherit;color:var(--tinta)}
   a{color:var(--terracota)}
   /* linha de serie guiada: duas fileiras no mobile, alvos grandes */
-  .serie-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"serie reps" "carga descanso";column-gap:12px;row-gap:4px;align-items:center;padding:12px 0}
+  .serie-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"serie reps" "carga carga";column-gap:12px;row-gap:4px;align-items:center;padding:12px 0}
   .serie-linha .serie-check{grid-area:serie;font-weight:600}
   .serie-linha .serie-reps{grid-area:reps;color:var(--suave);white-space:nowrap}
   .serie-linha .serie-carga{grid-area:carga;display:inline-flex;align-items:center;gap:8px;color:var(--suave);font-size:14px}
   .serie-linha .serie-carga input{width:96px}
-  .serie-linha .serie-descanso{grid-area:descanso;justify-self:end;white-space:nowrap}
   .montado-item .nome{min-width:0;overflow-wrap:break-word}
   .pronto-acoes{flex-wrap:wrap}
   .pronto-acoes .botao{min-width:0}
@@ -459,7 +465,8 @@
     .gordura-linha{grid-template-columns:96px minmax(0,1fr) 64px;gap:8px}
     .seg-palco .silhueta-img{height:auto;max-height:400px}
     .ex-info{padding-right:82px}
-    .descanso-card{flex-wrap:wrap}
+    .exercicio .tarja-nivel{position:static}
+    .ex-info{padding-right:0}
   }
   @media(max-width:380px){
     .wrap{padding-left:14px;padding-right:14px}
@@ -474,7 +481,6 @@
 
   .serie-linha .serie-carga{min-width:0}
   .serie-linha .serie-carga input{width:76px;min-width:0}
-  .serie-linha .serie-descanso{padding:10px 16px}
   @media(max-width:860px){
     .ex-info{padding-right:0}
     .ex-info .nome{padding-right:86px}
@@ -541,7 +547,7 @@
   .hub-titulo{font-size:38px}.tela-titulo{font-size:32px}
   .pronto-nome,.hub-sugerido .nome-sugerido{font-weight:800;letter-spacing:-.015em}
   .titulo-exercicio{font-weight:800;letter-spacing:-.02em}
-  .destaque .grande,.timer{font-weight:800}
+  .destaque .grande{font-weight:800}
   .kpi .valor,.vital .valor{font-weight:800;letter-spacing:-.02em}
   .rotulo,.kpi .rotulo,.vital .nome,.mini-cartao .rotulo{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
   .entrada-nome{font-weight:800!important;letter-spacing:-.01em}
@@ -1589,13 +1595,49 @@
   }
 
   /* ---------- treino ---------- */
+  /* ---------- ultimo peso por exercicio (localStorage painel-cargas) ---------- */
+  function normalizarCarga(v){
+    if(v==null||v==="")return null;
+    var kg,data=null;
+    if(typeof v==="object"){kg=v.kg!=null?v.kg:(v.peso!=null?v.peso:v.valor);data=v.data||null;}
+    else kg=v;
+    if(kg==null||String(kg).trim()==="")return null;
+    var num=parseFloat(String(kg).replace(",","."));
+    if(isNaN(num))return null;
+    return {kg:String(kg),data:data};
+  }
+  function ultimoPeso(id,cargas){
+    var c=cargas||lerJSON("painel-cargas",{});
+    return normalizarCarga(c[id]);
+  }
+  function fmtPeso(kg){
+    var num=parseFloat(String(kg).replace(",","."));
+    if(isNaN(num))return String(kg);
+    return String(num).replace(".",",");
+  }
+  function fmtDataPeso(data){
+    if(!data)return "";
+    var m=String(data).match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(m)return m[3]+"/"+m[2];
+    return String(data);
+  }
+  function cartaoUltimoPeso(ex,cargas){
+    var u=ultimoPeso(ex.id,cargas);
+    if(!u)return '<div class="ultimo-peso vazio" data-ultimo-peso="'+ex.id+'"><div class="icone">kg</div><div><div class="rot">Último peso</div><div class="val">Sem registro ainda</div></div></div>';
+    return '<div class="ultimo-peso" data-ultimo-peso="'+ex.id+'"><div class="icone">kg</div><div><div class="rot">Último peso</div><div class="val">'+esc(fmtPeso(u.kg))+' kg'+(u.data?' <small>em '+esc(fmtDataPeso(u.data))+'</small>':"")+'</div></div></div>';
+  }
+  function pesoBiblioteca(ex){
+    var u=ultimoPeso(ex.id);
+    if(!u)return "";
+    return '<span class="ex-peso"><b>'+esc(fmtPeso(u.kg))+' kg</b><span>'+(u.data?"último em "+esc(fmtDataPeso(u.data)):"último peso")+'</span></span>';
+  }
   function exercicioCard(ex){
     return '<button class="exercicio" data-exercicio="'+ex.id+'">'
       +'<span class="ex-thumb">'+(ex.video?'<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo: '+esc(ex.nome)+'"></video>':demoSVG(ex.padrao))+'</span>'
       +'<span class="ex-info"><span class="nome">'+esc(ex.nome)+'</span>'
       +'<span class="ex-meta">'+esc(ex.musculo.split(",")[0])+' · '+ex.series+' séries × '+esc(ex.reps)+' rep</span>'
-      +'<span class="ex-meta2">'+esc(ex.grupo)+' · descanso '+ex.descanso+'s · toque para ver como fazer</span></span>'
-      +tarjaNivel(ex)+'</button>';
+      +'<span class="ex-meta2">'+esc(ex.grupo)+' · toque para ver como fazer</span></span>'
+      +'<span class="ex-direita">'+tarjaNivel(ex)+pesoBiblioteca(ex)+'</span></button>';
   }
   var bib={grupo:"Todos",nivel:"Todos",busca:""};
   function renderBiblioteca(){
@@ -2046,7 +2088,8 @@
   function detalheExercicio(ex){
     return telaTopo("Exercício")+'<div class="cartao" style="margin-top:0">'+demoComAlternancia(ex,"demo-detalhe")
       +'<h3 class="titulo-exercicio">'+esc(ex.nome)+'</h3>'
-      +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span><span class="pilula">'+ex.series+' séries × '+esc(ex.reps)+' rep</span><span class="pilula">Descanso '+ex.descanso+'s</span></p>'
+      +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span><span class="pilula">'+ex.series+' séries × '+esc(ex.reps)+' rep</span></p>'
+      +cartaoUltimoPeso(ex)
       +'<div class="controles"><button class="botao secundario" id="demo-play">Pausar demonstração</button>'
       +'<label class="sub" style="font-size:14px">Velocidade <select id="demo-velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.5">Rápida</option></select></label></div>'
       +'<h3>Como fazer</h3><ol class="passos">'+ex.passos.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ol>'
@@ -2064,30 +2107,25 @@
     var cargas=lerJSON("painel-cargas",{});
     var totalSeries=itens.reduce(function(a,it){return a+it.series;},0);
     return telaTopo("Treino guiado")+'<div class="cartao modo-guiado" style="margin-top:0"><h3 class="titulo-exercicio" style="margin-top:0">'+esc(titulo)+'</h3>'
-      +'<p class="sub">Marque cada série feita, anote a carga e use o cronômetro de descanso. Sem pressa: técnica primeiro, peso depois.</p>'
+      +'<p class="sub">Marque cada série feita e anote a carga. Sem pressa: técnica primeiro, peso depois.</p>'
       +itens.map(function(it){
         var ex=it.ex,linhas="";
         for(var s=1;s<=it.series;s++){
           linhas+='<div class="serie-linha"><label class="serie-check"><input type="checkbox" data-serie="'+ex.id+'-'+s+'"> Série '+s+'</label>'
             +'<span class="serie-reps">'+esc(it.reps)+' reps</span>'
-            +'<label class="serie-carga">Carga <input type="number" min="0" step="0.5" inputmode="decimal" data-carga="'+ex.id+'" value="'+(cargas[ex.id]!=null?cargas[ex.id]:"")+'" placeholder="kg" aria-label="Carga da série '+s+' em kg"> kg</label>'
-            +'<button class="botao secundario serie-descanso" data-descanso="'+(it.descanso!=null?it.descanso:ex.descanso)+'">Descanso '+(it.descanso!=null?it.descanso:ex.descanso)+'s</button></div>';
+            +'<label class="serie-carga">Carga <input type="number" min="0" step="0.5" inputmode="decimal" data-carga="'+ex.id+'" value="'+(ultimoPeso(ex.id,cargas)?esc(ultimoPeso(ex.id,cargas).kg):"")+'" placeholder="kg" aria-label="Carga da série '+s+' em kg"> kg</label></div>';
         }
         return '<div class="guiado-ex">'+demoComAlternancia(ex)
           +'<h4 class="titulo-exercicio">'+esc(ex.nome)+'</h4>'
-          +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span><span class="pilula">Descanso '+(it.descanso!=null?it.descanso:ex.descanso)+'s</span></p>'+linhas+'</div>';
+          +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span></p>'
+          +cartaoUltimoPeso(ex,cargas)+linhas+'</div>';
       }).join("")
-      +'<div class="descanso-card oculto" id="descanso-card"><div class="descanso-anel"><svg viewBox="0 0 90 90"><circle cx="45" cy="45" r="40" fill="none" stroke="#efe6d4" stroke-width="7"/><circle id="descanso-arco" cx="45" cy="45" r="40" fill="none" stroke="#5c6b3c" stroke-width="7" stroke-linecap="round" transform="rotate(-90 45 45)"/></svg><span id="timer" aria-live="polite">0:00</span></div>'
-      +'<div><strong id="descanso-titulo">Tempo de descanso</strong><div class="controles" style="margin:8px 0 0"><button class="botao secundario" id="descanso-pular">Pular</button><button class="botao secundario" id="descanso-mais">+15s</button></div></div></div>'
       +'<div class="progresso-treino"><span id="progresso-texto">Séries: 0/'+totalSeries+' concluídas</span><div class="barra fina"><div id="progresso-barra" style="width:0%"></div></div></div>'
       +'<div class="controles"><button class="botao botao-grande" id="concluir-treino">Concluir treino e registrar</button></div>'
       +'<p class="sub" id="treino-feedback" style="font-size:14px"></p></div>';
   }
   function ligarModoTreino(alvo,titulo,itens){
     ligarAlternancias(alvo);
-    alvo.querySelectorAll("[data-descanso]").forEach(function(b){
-      b.addEventListener("click",function(){iniciarDescanso(parseInt(b.getAttribute("data-descanso"),10));});
-    });
     var total=alvo.querySelectorAll("[data-serie]").length;
     function atualizarProgresso(){
       var feitas=0;alvo.querySelectorAll("[data-serie]").forEach(function(c){if(c.checked)feitas++;});
@@ -2097,26 +2135,30 @@
     }
     alvo.querySelectorAll("[data-serie]").forEach(function(c){c.addEventListener("change",atualizarProgresso);});
     atualizarProgresso();
-    var pular=document.getElementById("descanso-pular"),mais=document.getElementById("descanso-mais");
-    if(pular)pular.addEventListener("click",function(){pararDescanso("Descanso pulado — próxima série!");});
-    if(mais)mais.addEventListener("click",function(){descansoRestante+=15;descansoTotal+=15;mostrarDescanso();});
     document.getElementById("concluir-treino").addEventListener("click",function(){
       var cargas=lerJSON("painel-cargas",{});
+      var hoje=new Date(),dataHoje=hoje.getFullYear()+"-"+String(hoje.getMonth()+1).padStart(2,"0")+"-"+String(hoje.getDate()).padStart(2,"0");
       alvo.querySelectorAll("[data-carga]").forEach(function(inp){
-        if(inp.value){cargas[inp.getAttribute("data-carga")]=inp.value;}
+        if(inp.value){cargas[inp.getAttribute("data-carga")]={kg:inp.value,data:dataHoje};}
       });
       var detalhe=itens.map(function(it){
         var feitas=0;
         alvo.querySelectorAll('[data-serie^="'+it.ex.id+'-"]').forEach(function(c){if(c.checked)feitas++;});
-        return it.ex.nome+": "+feitas+"/"+it.series+" séries"+(cargas[it.ex.id]?" · "+cargas[it.ex.id]+" kg":"");
+        var u=ultimoPeso(it.ex.id,cargas);
+        return it.ex.nome+": "+feitas+"/"+it.series+" séries"+(u?" · "+fmtPeso(u.kg)+" kg":"");
       });
       salvarJSON("painel-cargas",cargas);
+      alvo.querySelectorAll("[data-ultimo-peso]").forEach(function(el){
+        var exU=exPorId(el.getAttribute("data-ultimo-peso"));
+        if(exU)el.outerHTML=cartaoUltimoPeso(exU,cargas);
+      });
+      renderBiblioteca();
       var lista=lerJSON("painel-treinos",[]);
       lista.push({data:new Date().toLocaleDateString("pt-BR"),titulo:titulo,detalhe:detalhe.join(" · ")});
       salvarJSON("painel-treinos",lista);
       document.getElementById("historico-treinos").innerHTML=historicoTreinosHTML();
       var fb=document.getElementById("treino-feedback");
-      fb.textContent="Treino registrado neste aparelho. Na coleta de sábado eu cruzo com o Google Health. Bom descanso, proteína e sono — é aí que o músculo cresce.";
+      fb.textContent="Treino registrado neste aparelho, com o último peso de cada exercício salvo. Na coleta de sábado eu cruzo com o Google Health. Bom descanso, proteína e sono: é aí que o músculo cresce.";
       if(!document.getElementById("ver-historico")){
         var bh=document.createElement("button");
         bh.className="botao secundario botao-grande";bh.id="ver-historico";bh.textContent="Ver no histórico";
@@ -2311,29 +2353,6 @@
     aplicarEstado(estadoIni);
   })();
 
-  var timerId=null,descansoRestante=0,descansoTotal=0;
-  function mostrarDescanso(){
-    var el=document.getElementById("timer"),arco=document.getElementById("descanso-arco"),tit=document.getElementById("descanso-titulo");
-    if(!el)return;
-    el.textContent=Math.floor(descansoRestante/60)+":"+String(descansoRestante%60).padStart(2,"0");
-    if(tit)tit.textContent="Tempo de descanso · Meta: "+Math.floor(descansoTotal/60)+":"+String(descansoTotal%60).padStart(2,"0");
-    if(arco){var circ=2*Math.PI*40;arco.setAttribute("stroke-dasharray",(descansoTotal?circ*descansoRestante/descansoTotal:0)+" "+circ);}
-  }
-  function pararDescanso(msg){
-    clearInterval(timerId);descansoRestante=0;mostrarDescanso();
-    var tit=document.getElementById("descanso-titulo");if(tit)tit.textContent=msg;
-  }
-  function iniciarDescanso(segundos){
-    var card=document.getElementById("descanso-card");if(!card)return;
-    clearInterval(timerId);descansoRestante=segundos;descansoTotal=segundos;
-    card.classList.remove("oculto");mostrarDescanso();
-    card.scrollIntoView({behavior:"smooth",block:"center"});
-    timerId=setInterval(function(){
-      descansoRestante--;
-      if(descansoRestante<=0){pararDescanso("Descanso acabou — próxima série!");try{navigator.vibrate&&navigator.vibrate(200);}catch(e){}}
-      else mostrarDescanso();
-    },1000);
-  }
 })();
 </script>
 </body>
