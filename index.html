@@ -313,6 +313,14 @@
   .demo{position:relative;border:none;border-radius:20px;background:#fbf6ea}
   .demo-grande{min-height:0;aspect-ratio:16/9}
   .demo-grande video{position:absolute;inset:0;width:100%;height:100%;max-height:none;object-fit:cover}
+  .video-breve{width:100%;height:100%;background:linear-gradient(150deg,#eef0df,#f7ecd4);border:1px dashed #c9b98f;border-radius:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--oliva-escuro);text-align:center;padding:18px;box-sizing:border-box}
+  .video-breve .play{width:52px;height:52px;border-radius:50%;background:var(--cartao);display:grid;place-items:center;border:1px solid var(--linha)}
+  .video-breve b{font-size:17px}
+  .video-breve span{color:var(--suave);font-size:13px;max-width:280px;line-height:1.45}
+  .video-breve-mini{width:100%;height:100%;background:linear-gradient(145deg,var(--oliva-suave),#f3ead8);display:flex;align-items:center;justify-content:center;color:var(--oliva-escuro);font-size:11px;font-weight:800;text-align:center;line-height:1.25;padding:6px;box-sizing:border-box}
+  .exercicio.novo{border:2px solid var(--oliva)}
+  .selo-novo{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--terracota)}
+  @media(max-width:380px){.video-breve{padding:10px;gap:3px}.video-breve .play{width:38px;height:38px}.video-breve b{font-size:15px}.video-breve span{font-size:11.5px;line-height:1.35}}
   .pilulas{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
   .pilula{background:#f4eee1;color:#6f6250;font-size:13.5px;padding:6px 13px;border-radius:999px}
   .guiado-ex{margin-top:26px;padding-top:22px;border-top:1px solid var(--linha)}
@@ -748,6 +756,9 @@
     {id:"pullover-polia",video:"videos/pullover-polia.mp4",nivel:"Iniciante",nome:"Pullover na polia alta",grupo:"Costas",musculo:"Dorsal (costas)",series:3,reps:"12–15",descanso:60,padrao:"puxar",
      passos:["De frente para a polia alta, segure a corda com os braços esticados à frente.","Tronco levemente inclinado, cotovelos quase retos e fixos.","Traga a corda em arco até encostar nas coxas.","Volte devagar até alongar as costas."],
      erro:"Dobrar os cotovelos e transformar em tríceps. O arco é feito pelo ombro."},
+    {id:"voador-invertido-maquina",nivel:"Iniciante",nome:"Voador invertido na máquina",grupo:"Costas",musculo:"Deltoide posterior e romboides",series:3,reps:"12–15",descanso:60,padrao:"crucifixo",novo:true,apelidos:"rear delt pec fly peck deck voador invertido",
+     passos:["Ajuste o banco para os cotovelos ficarem abaixo da altura dos ombros.","Sente de frente para o encosto, com o peito apoiado e os pés firmes.","Segure as alças com os cotovelos levemente dobrados, sem mudar esse ângulo.","Abra os braços para fora e para trás, apertando atrás dos ombros e juntando as escápulas.","Pare um instante e volte devagar, sem deixar o peso bater."],
+     erro:"Encolher os ombros, dobrar os cotovelos demais e puxar com os braços, usando impulso. Mantenha os ombros longe das orelhas e abra só até a linha dos ombros."},
     {id:"stiff",video:"videos/stiff.mp4",nivel:"Avançado",nome:"Stiff com halteres",grupo:"Pernas",musculo:"Atrás da coxa e glúteos",series:4,reps:"8–12",descanso:90,padrao:"agachar",
      passos:["Halteres à frente das coxas, pés na largura do quadril.","Empurre o quadril para trás, halteres descendo rente às pernas.","Desça até sentir alongar atrás da coxa, costas sempre retas.","Volte apertando os glúteos até ficar em pé."],
      erro:"Arredondar as costas ou dobrar demais os joelhos. Quem dobra é o quadril."},
@@ -891,8 +902,13 @@
   function posterDe(video){return video?video.replace("videos/","videos/posters/").replace(/\.mp4$/,".jpg"):"";}
   function demoHTML(ex){
     if(ex.video)return '<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" autoplay muted loop playsinline preload="metadata" aria-label="Vídeo de demonstração: '+esc(ex.nome)+'"></video>';
-    return demoSVG(ex.padrao);
+    return '<div class="video-breve" role="img" aria-label="Vídeo em breve: '+esc(ex.nome)+'"><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><b>Vídeo em breve</b><span>A demonstração entra depois, no mesmo padrão dos outros exercícios. Por enquanto, siga o passo a passo.</span></div>';
   }
+  function thumbHTML(ex){
+    if(ex.video)return '<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo: '+esc(ex.nome)+'"></video>';
+    return '<span class="video-breve-mini">VÍDEO<br>EM BREVE</span>';
+  }
+  function textoBuscaExercicio(ex){return ex.nome+" "+ex.grupo+" "+ex.musculo+" "+ex.nivel+" "+(ex.apelidos||"");}
 
   /* ---------- blocos ---------- */
   function sparkline(pontos){
@@ -1080,11 +1096,11 @@
     var lista=EXERCICIOS.filter(function(ex){
       if(monte.filtro!=="Todos"&&ex.grupo!==monte.filtro)return false;
       if(monte.nivel!=="Todos"&&ex.nivel!==monte.nivel)return false;
-      if(monte.busca&&ex.nome.toLowerCase().indexOf(monte.busca.toLowerCase())<0)return false;
+      if(monte.busca&&!combinaPesquisa(textoBuscaExercicio(ex),normPesquisa(monte.busca.trim())))return false;
       return true;
     });
     document.getElementById("monte-lista").innerHTML=lista.length?lista.map(function(ex){
-      return '<div class="ex-mini"><div class="thumb">'+(ex.video?'<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata"></video>':demoSVG(ex.padrao))+'</div>'
+      return '<div class="ex-mini"><div class="thumb">'+thumbHTML(ex)+'</div>'
         +'<div class="info"><div class="nome">'+esc(ex.nome)+'</div><div class="grupo">'+esc(ex.musculo)+' · '+ex.series+' séries × '+esc(ex.reps)+' rep</div></div>'
         +tarjaNivel(ex)
         +'<button class="botao-mais" data-monte-add="'+ex.id+'" aria-label="Adicionar '+esc(ex.nome)+' ao treino">+</button></div>';
@@ -1448,7 +1464,7 @@
   function prontoCardHTML(t){
     var primeiro=exPorId(t.itens[0].exercicioId);
     return '<article class="pronto-card" data-pronto-card="'+t.id+'" role="button" tabindex="0" aria-label="Ver exercícios de '+esc(t.nome)+'"><div class="pronto-thumb">'
-      +(primeiro&&primeiro.video?'<video src="'+primeiro.video+'" poster="'+posterDe(primeiro.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo de '+esc(primeiro.nome)+'"></video>':"")
+      +(primeiro?thumbHTML(primeiro):"")
       +'</div>'
       +'<div class="pronto-corpo"><h3 class="pronto-nome">'+esc(t.nome)+'</h3>'
       +'<div class="pronto-tarjas" style="margin:0"><span class="selo-foco">'+esc(t.objetivo)+'</span>'+tarjaNivel(t.nivel)+'</div>'
@@ -1505,7 +1521,7 @@
     alvo.innerHTML=telaTopo("Detalhes do treino")
       +'<div class="pronto-detalhe" style="margin-top:0;border-top:none;padding-top:0">'
       +'<div class="pronto-detalhe-cartao"><div class="pronto-detalhe-faixa">'
-      +(primeiro&&primeiro.video?'<video src="'+primeiro.video+'" poster="'+posterDe(primeiro.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo de '+esc(primeiro.nome)+'"></video>':"")
+      +(primeiro?thumbHTML(primeiro):"")
       +'</div><h3 class="pronto-nome" style="font-size:27px">'+esc(t.nome)+'</h3>'
       +'<div class="pronto-tarjas">'+tarjaNivel(t.nivel)+'<span class="selo-foco">'+esc(t.objetivo)+'</span></div>'
       +'<p class="pronto-meta">'+esc(metaDoTreino(t))+'</p>'
@@ -1514,7 +1530,7 @@
       +'<div class="pronto-itens">'+t.itens.map(function(it,i){
           var ex=exPorId(it.exercicioId);if(!ex)return "";
           return '<div class="pronto-item"><div class="thumb">'
-            +(ex.video?'<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo: '+esc(ex.nome)+'"></video>':demoSVG(ex.padrao))
+            +thumbHTML(ex)
             +'</div><div class="info"><div class="nome">'+(i+1)+'. '+esc(ex.nome)+'</div>'
             +'<div class="detalhe">'+it.series+' séries × '+esc(it.reps)+' rep · '+esc(ex.grupo)+'</div>'
             +tarjaNivel(ex,true)+'</div></div>';
@@ -1560,6 +1576,11 @@
     return ex.video?ex.video.replace(/\.mp4$/,"-errado.mp4"):"";
   }
   function demoComAlternancia(ex,idDemo){
+    if(!ex.video){
+      return '<div data-sem-video="'+ex.id+'">'
+        +'<div class="demo demo-grande"'+(idDemo?' id="'+idDemo+'"':"")+'>'+demoHTML(ex)
+        +'<span class="tarja-sobreposta">'+tarjaNivel(ex)+'</span></div></div>';
+    }
     return '<div data-alternancia="'+ex.id+'">'
       +'<div class="demo demo-grande"'+(idDemo?' id="'+idDemo+'"':"")+'>'+demoHTML(ex)
       +'<span class="tarja-sobreposta">'+tarjaNivel(ex)+'</span>'
@@ -1750,9 +1771,9 @@
     return '<span class="ex-peso"><b>'+esc(fmtPeso(u.kg))+' kg</b><span>'+(u.data?"último em "+esc(fmtDataPeso(u.data)):"último peso")+'</span></span>';
   }
   function exercicioCard(ex){
-    return '<button class="exercicio" data-exercicio="'+ex.id+'">'
-      +'<span class="ex-thumb">'+(ex.video?'<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo: '+esc(ex.nome)+'"></video>':demoSVG(ex.padrao))+'</span>'
-      +'<span class="ex-info"><span class="nome">'+esc(ex.nome)+'</span>'
+    return '<button class="exercicio'+(ex.novo?" novo":"")+'" data-exercicio="'+ex.id+'">'
+      +'<span class="ex-thumb">'+thumbHTML(ex)+'</span>'
+      +'<span class="ex-info">'+(ex.novo?'<span class="selo-novo">NOVO</span>':"")+'<span class="nome">'+esc(ex.nome)+'</span>'
       +'<span class="ex-meta">'+esc(ex.musculo.split(",")[0])+' · '+ex.series+' séries × '+esc(ex.reps)+' rep</span>'
       +'<span class="ex-meta2">'+esc(ex.grupo)+' · toque para ver como fazer</span></span>'
       +'<span class="ex-direita">'+tarjaNivel(ex)+pesoBiblioteca(ex)+'</span></button>';
@@ -1762,7 +1783,7 @@
     var lista=EXERCICIOS.filter(function(ex){
       if(bib.grupo!=="Todos"&&ex.grupo!==bib.grupo)return false;
       if(bib.nivel!=="Todos"&&ex.nivel!==bib.nivel)return false;
-      if(bib.busca&&ex.nome.toLowerCase().indexOf(bib.busca.toLowerCase())<0)return false;
+      if(bib.busca&&!combinaPesquisa(textoBuscaExercicio(ex),normPesquisa(bib.busca.trim())))return false;
       return true;
     });
     document.getElementById("lista-exercicios").innerHTML=lista.length?lista.map(exercicioCard).join(""):'<div class="vazio">Nenhum exercício encontrado com esses filtros.</div>';
@@ -2171,7 +2192,7 @@
       +'<p class="sub">Divisão sugerida de 4 dias, montada a partir da sua bioimpedância: braços um pouco atrás do resto e lado esquerdo menor, por isso há trabalho unilateral extra para ele (treinos A a D em Treinos prontos).</p>'
       +hubEntrada("prontos","treino","Treinos prontos",TREINOS_PRONTOS.length+" rotinas por objetivo e nível")
       +hubEntrada("monte","editar","Monte seu treino","Escolha e ordene exercícios")
-      +hubEntrada("biblioteca","play","Biblioteca de exercícios",EXERCICIOS.length+" movimentos em vídeo, certo e errado")
+      +hubEntrada("biblioteca","play","Biblioteca de exercícios",EXERCICIOS.length+" movimentos, "+EXERCICIOS.filter(function(e){return e.video;}).length+" com vídeo certo e errado")
       +hubEntrada("salvos","salvo","Meus treinos salvos","Suas rotinas personalizadas")
       +hubEntrada("historico","historico","Histórico","Sessões e cargas anteriores")
       +'</div>'
@@ -2181,7 +2202,7 @@
       +'<div class="tela-treino" data-tela="biblioteca">'+telaTopo("Biblioteca")
       +'<p class="breadcrumb-tela">Treino / Biblioteca</p>'
       +'<h2 class="tela-titulo">Exercícios</h2><p class="sub" id="bib-contagem">Biblioteca · '+EXERCICIOS.length+' movimentos</p>'
-      +'<p class="sub">Vídeo de demonstração de cada movimento, com o músculo trabalhado em destaque, passo a passo e o erro mais comum. Toque para abrir.</p>'
+      +'<p class="sub">Demonstração de cada movimento, passo a passo e o erro mais comum. São '+EXERCICIOS.filter(function(e){return e.video;}).length+' exercícios com vídeo certo e errado e '+(EXERCICIOS.length-EXERCICIOS.filter(function(e){return e.video;}).length)+' com vídeo em breve. Toque para abrir.</p>'
       +'<input class="busca" id="bib-busca" type="search" placeholder="Buscar exercício..." aria-label="Buscar exercício na biblioteca" style="margin-top:14px">'
       +'<div class="filtros">'+grupos.map(function(g,i){return '<button class="filtro'+(i===0?" ativo":"")+'" data-filtro="'+g+'">'+g+'</button>';}).join("")+'</div>'
       +'<label class="seletor-nivel">Nível: <select id="bib-nivel" aria-label="Filtrar biblioteca por nível">'+NIVEIS.map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join("")+'</select></label>'
@@ -2200,11 +2221,11 @@
       +'<p class="pilulas"><span class="pilula">Músculo-alvo: '+esc(ex.musculo)+'</span><span class="pilula">'+esc(ex.grupo)+'</span><span class="pilula">'+ex.series+' séries × '+esc(ex.reps)+' rep</span></p>'
       +'<div data-area-peso="'+ex.id+'">'+cartaoUltimoPeso(ex,null,true)+'</div>'
       +'<p class="peso-feedback" data-peso-feedback role="status"></p>'
-      +'<div class="controles"><button class="botao secundario" id="demo-play">Pausar demonstração</button>'
-      +'<label class="sub" style="font-size:14px">Velocidade <select id="demo-velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.5">Rápida</option></select></label></div>'
+      +(ex.video?'<div class="controles"><button class="botao secundario" id="demo-play">Pausar demonstração</button>'
+      +'<label class="sub" style="font-size:14px">Velocidade <select id="demo-velocidade"><option value="0.6">Lenta</option><option value="1" selected>Normal</option><option value="1.5">Rápida</option></select></label></div>':"")
       +'<h3>Como fazer</h3><ol class="passos">'+ex.passos.map(function(p){return '<li>'+esc(p)+'</li>';}).join("")+'</ol>'
       +'<div class="erro"><strong>Erro mais comum:</strong> '+esc(ex.erro)+'</div>'
-      +'<p class="sub" style="font-size:13px;margin-top:10px">O vídeo mostra o caminho do movimento e o músculo em destaque é o principal trabalhado. Se sentir dor (diferente do esforço muscular), pare e me conte.</p></div>';
+      +'<p class="sub" style="font-size:13px;margin-top:10px">'+(ex.video?"O vídeo mostra o caminho do movimento e o músculo em destaque é o principal trabalhado.":"O vídeo deste exercício entra depois. Por enquanto, siga o passo a passo acima e o erro mais comum.")+' Se sentir dor (diferente do esforço muscular), pare e me conte.</p></div>';
   }
   function historicoTreinosHTML(){
     var lista=[];try{lista=JSON.parse(localStorage.getItem("painel-treinos")||"[]");}catch(e){}
@@ -2376,7 +2397,7 @@
     {nome:"Treino",desc:"Hub de treinos e biblioteca",aba:"treino",tela:"hub"},
     {nome:"Treinos prontos",desc:"13 rotinas por objetivo e nível",aba:"treino",tela:"prontos"},
     {nome:"Monte seu treino",desc:"Criar treino com seus exercícios",aba:"treino",tela:"monte"},
-    {nome:"Biblioteca de exercícios",desc:"38 exercícios com vídeo certo e errado",aba:"treino",tela:"biblioteca"},
+    {nome:"Biblioteca de exercícios",desc:"39 exercícios, 38 com vídeo certo e errado e 1 sem vídeo",aba:"treino",tela:"biblioteca"},
     {nome:"Meus treinos salvos",desc:"Treinos que você montou e salvou",aba:"treino",tela:"salvos"},
     {nome:"Histórico de treinos",desc:"Treinos concluídos no aparelho",aba:"treino",tela:"historico"},
     {nome:"Registro",desc:"Peso corporal e alimentação do dia",aba:"registro",tela:"hub"},
@@ -2398,7 +2419,7 @@
       return 2;
     }
     var exercicios=EXERCICIOS.filter(function(ex){
-      return combinaPesquisa(ex.nome+" "+ex.grupo+" "+ex.musculo+" "+ex.nivel,q);
+      return combinaPesquisa(textoBuscaExercicio(ex),q);
     }).sort(function(a,b){return ordem(a.nome)-ordem(b.nome);});
     var treinos=TREINOS_PRONTOS.filter(function(t){
       return combinaPesquisa(t.nome+" "+t.objetivo+" "+t.nivel,q);
@@ -2410,7 +2431,7 @@
   }
   function linhaPesquisaExercicio(ex,cargas){
     var u=ultimoPeso(ex.id,cargas);
-    return '<button type="button" class="pesquisa-resultado" data-pesquisa-exercicio="'+ex.id+'"><span class="info"><b>'+esc(ex.nome)+'</b><small>'+esc(ex.grupo)+' · '+esc(ex.musculo)+'</small></span>'
+    return '<button type="button" class="pesquisa-resultado" data-pesquisa-exercicio="'+ex.id+'"><span class="info"><b>'+esc(ex.nome)+'</b><small>'+esc(ex.grupo)+' · '+esc(ex.musculo)+(ex.video?"":" · vídeo em breve")+'</small></span>'
       +'<span class="pesquisa-direita">'+tarjaNivel(ex)
       +(u?'<span class="pesquisa-peso">'+esc(fmtPeso(u.kg))+' kg<small>último peso'+(u.data?' em '+esc(fmtDataPeso(u.data)):"")+'</small></span>':"")
       +'</span></button>';
@@ -2534,8 +2555,9 @@
         ligarAlternancias(alvo);
         ligarEditorUltimoPeso(alvo,ex);
         var demo=document.getElementById("demo-detalhe");
-        var video=demo.querySelector("video");
-        document.getElementById("demo-play").addEventListener("click",function(){
+        var video=demo?demo.querySelector("video"):null;
+        var btnPlay=document.getElementById("demo-play");
+        if(btnPlay)btnPlay.addEventListener("click",function(){
           if(video){
             if(video.paused){video.play();this.textContent="Pausar demonstração";}
             else{video.pause();this.textContent="Retomar demonstração";}
@@ -2544,7 +2566,8 @@
             this.textContent=demo.classList.contains("pausado")?"Retomar demonstração":"Pausar demonstração";
           }
         });
-        document.getElementById("demo-velocidade").addEventListener("change",function(){
+        var selVel=document.getElementById("demo-velocidade");
+        if(selVel)selVel.addEventListener("change",function(){
           if(video){video.playbackRate=parseFloat(this.value);}
           else{demo.querySelectorAll(".anim").forEach(function(a){a.style.animationDuration=(2.2/parseFloat(this.value))+"s";}.bind(this));}
         });
