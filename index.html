@@ -719,7 +719,7 @@
     {id:"mesa-flexora",video:"videos/mesa-flexora.mp4",nivel:"Iniciante",nome:"Mesa flexora",grupo:"Pernas",musculo:"Atrás da coxa (posteriores) · deitado",series:3,reps:"10–15",descanso:60,padrao:"flexionar",
      passos:["Quadril colado no banco, rolo atrás do tornozelo.","Dobre o joelho trazendo o calcanhar em direção ao glúteo.","Aperte atrás da coxa no final.","Volte devagar até quase esticar."],
      erro:"Levantar o quadril do banco para ajudar no movimento."},
-    {id:"cadeira-flexora",nivel:"Iniciante",nome:"Cadeira flexora",grupo:"Pernas",musculo:"Posterior de coxa (isquiotibiais) · sentado",series:3,reps:"10–15",descanso:60,padrao:"flexionar",novo:true,apelidos:"flexora sentada leg curl sentado cadeira flexora",
+    {id:"cadeira-flexora",video:"videos/cadeira-flexora.mp4",semErrado:true,nivel:"Iniciante",nome:"Cadeira flexora",grupo:"Pernas",musculo:"Posterior de coxa (isquiotibiais) · sentado",series:3,reps:"10–15",descanso:60,padrao:"flexionar",novo:true,apelidos:"flexora sentada leg curl sentado cadeira flexora",
      passos:["Ajuste o encosto e o apoio das pernas para o rolo ficar logo acima dos calcanhares.","Joelhos alinhados com o eixo da máquina, quadril bem apoiado no banco.","Segure as alças laterais para o quadril não sair do banco.","Flexione os joelhos empurrando o apoio para baixo e para trás, com controle.","Pare um instante no final, apertando atrás da coxa.","Volte devagar até quase esticar, sem deixar a placa de pesos bater."],
      erro:"Tirar o quadril do banco e usar impulso, com amplitude curta, deixando o peso voltar de uma vez. Quadril colado, movimento inteiro e volta lenta."},
     {id:"panturrilha",video:"videos/panturrilha.mp4",nivel:"Iniciante",nome:"Panturrilha em pé (máquina ou degrau)",grupo:"Pernas",musculo:"Panturrilha",series:4,reps:"12–20",descanso:60,padrao:"panturrilha",
@@ -1577,9 +1577,9 @@
       +'<span class="selo-evitar oculto" data-selo-evitar>✕ Evite fazer assim</span></div>'
       +'<div class="alternancia" role="group" aria-label="Jeito certo ou errado: '+esc(ex.nome)+'">'
       +'<button class="alt-botao ativo-certo" data-jeito="certo" aria-pressed="true">Jeito certo</button>'
-      +'<button class="alt-botao" data-jeito="errado" aria-pressed="false">Jeito errado ✕</button></div>'
+      +(ex.semErrado?'':'<button class="alt-botao" data-jeito="errado" aria-pressed="false">Jeito errado ✕</button>')+'</div>'
       +'<div class="erro erro-jeito oculto" data-erro-jeito><strong>Evite fazer assim:</strong> '+esc(ex.erro)+'</div>'
-      +'<p class="alt-indisponivel oculto" data-alt-indisponivel></p></div>';
+      +(ex.semErrado?'<p class="alt-indisponivel" data-alt-indisponivel>O vídeo do jeito errado ainda não está disponível para este exercício.</p>':'<p class="alt-indisponivel oculto" data-alt-indisponivel></p>')+'</div>';
   }
   function ligarAlternancias(raiz){
     raiz.querySelectorAll("[data-alternancia]").forEach(function(bloco){
@@ -1595,9 +1595,9 @@
       function mostrar(jeito){
         var errado=jeito==="errado";
         btnCerto.classList.toggle("ativo-certo",!errado);
-        btnErrado.classList.toggle("ativo-errado",errado);
+        if(btnErrado)btnErrado.classList.toggle("ativo-errado",errado);
         btnCerto.setAttribute("aria-pressed",String(!errado));
-        btnErrado.setAttribute("aria-pressed",String(errado));
+        if(btnErrado)btnErrado.setAttribute("aria-pressed",String(errado));
         selo.classList.toggle("oculto",!errado);
         erroTexto.classList.toggle("oculto",!errado);
       }
@@ -1612,7 +1612,7 @@
         try{video.load&&video.load();}catch(e){}
         tocar();
         mostrar("certo");
-        btnErrado.style.display="none";
+        if(btnErrado)btnErrado.style.display="none";
         aviso.textContent="O vídeo do jeito errado ainda não está disponível para este exercício.";
         aviso.classList.remove("oculto");
       });
@@ -1621,7 +1621,7 @@
         if(video.getAttribute("src")!==srcCerto){video.src=srcCerto;video.poster=posterDe(srcCerto);try{video.load&&video.load();}catch(e){}tocar();}
         mostrar("certo");
       });
-      btnErrado.addEventListener("click",function(){
+      if(btnErrado)btnErrado.addEventListener("click",function(){
         tentandoErrado=true;
         video.src=srcErrado;video.poster=posterDe(srcErrado);
         try{video.load&&video.load();}catch(e){}
@@ -2181,7 +2181,7 @@
       +'<p class="sub">Divisão sugerida de 4 dias, montada a partir da sua bioimpedância: braços um pouco atrás do resto e lado esquerdo menor, por isso há trabalho unilateral extra para ele (treinos A a D em Treinos prontos).</p>'
       +hubEntrada("prontos","treino","Treinos prontos",TREINOS_PRONTOS.length+" rotinas por objetivo e nível")
       +hubEntrada("monte","editar","Monte seu treino","Escolha e ordene exercícios")
-      +hubEntrada("biblioteca","play","Biblioteca de exercícios",EXERCICIOS.length+" movimentos, "+EXERCICIOS.filter(function(e){return e.video;}).length+" com vídeo certo e errado")
+      +hubEntrada("biblioteca","play","Biblioteca de exercícios",EXERCICIOS.length+" movimentos, "+EXERCICIOS.filter(function(e){return e.video;}).length+" com vídeo certo")
       +hubEntrada("salvos","salvo","Meus treinos salvos","Suas rotinas personalizadas")
       +hubEntrada("historico","historico","Histórico","Sessões e cargas anteriores")
       +'</div>'
@@ -2191,7 +2191,7 @@
       +'<div class="tela-treino" data-tela="biblioteca">'+telaTopo("Biblioteca")
       +'<p class="breadcrumb-tela">Treino / Biblioteca</p>'
       +'<h2 class="tela-titulo">Exercícios</h2><p class="sub" id="bib-contagem">Biblioteca · '+EXERCICIOS.length+' movimentos</p>'
-      +'<p class="sub">Demonstração de cada movimento, passo a passo e o erro mais comum. São '+EXERCICIOS.filter(function(e){return e.video;}).length+' exercícios com vídeo certo e errado e '+(EXERCICIOS.length-EXERCICIOS.filter(function(e){return e.video;}).length)+' com vídeo em breve. Toque para abrir.</p>'
+      +'<p class="sub">Demonstração de cada movimento, passo a passo e o erro mais comum. São '+EXERCICIOS.filter(function(e){return e.video;}).length+' exercícios com vídeo certo, '+EXERCICIOS.filter(function(e){return e.video&&!e.semErrado;}).length+' com jeito errado e '+(EXERCICIOS.length-EXERCICIOS.filter(function(e){return e.video;}).length)+' com vídeo em breve. Toque para abrir.</p>'
       +'<input class="busca" id="bib-busca" type="search" placeholder="Buscar exercício..." aria-label="Buscar exercício na biblioteca" style="margin-top:14px">'
       +'<div class="filtros">'+grupos.map(function(g,i){return '<button class="filtro'+(i===0?" ativo":"")+'" data-filtro="'+g+'">'+g+'</button>';}).join("")+'</div>'
       +'<label class="seletor-nivel">Nível: <select id="bib-nivel" aria-label="Filtrar biblioteca por nível">'+NIVEIS.map(function(n){return '<option value="'+n+'">'+n+'</option>';}).join("")+'</select></label>'
@@ -2386,7 +2386,7 @@
     {nome:"Treino",desc:"Hub de treinos e biblioteca",aba:"treino",tela:"hub"},
     {nome:"Treinos prontos",desc:"13 rotinas por objetivo e nível",aba:"treino",tela:"prontos"},
     {nome:"Monte seu treino",desc:"Criar treino com seus exercícios",aba:"treino",tela:"monte"},
-    {nome:"Biblioteca de exercícios",desc:"40 exercícios, 38 com vídeo certo e errado e 2 sem vídeo",aba:"treino",tela:"biblioteca"},
+    {nome:"Biblioteca de exercícios",desc:"40 exercícios, 39 com vídeo certo, 38 com jeito errado e 1 sem vídeo",aba:"treino",tela:"biblioteca"},
     {nome:"Meus treinos salvos",desc:"Treinos que você montou e salvou",aba:"treino",tela:"salvos"},
     {nome:"Histórico de treinos",desc:"Treinos concluídos no aparelho",aba:"treino",tela:"historico"},
     {nome:"Registro",desc:"Peso corporal e alimentação do dia",aba:"registro",tela:"hub"},
