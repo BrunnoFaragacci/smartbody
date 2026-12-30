@@ -49,12 +49,6 @@ window.PAINEL = {
     titulo: "Sono curto e falha de registros",
     corpo: "Nas 3 noites com leitura, o sono médio foi de 5h36 com pontuação 72, abaixo da média do mês até 20/12 (6h06 e 74), e a disposição caiu para 25 em 22 e 23/12. Desde 24/12 o app não registra sono, disposição nem sinais vitais, o que impede fechar a leitura da recuperação. A FC de repouso ficou em 79 a 80 bpm nos dias com dados, acima da média de 75 bpm do mês anterior. O passo da semana é voltar a registrar o sono com o relógio à noite e estabilizar a janela de sono."
   },
-  plano: [
-    "Voltar a dormir com o relógio para retomar os registros de sono, que pararam em 24/12.",
-    "Sono regular: janela estável de 7h30 a 8h, também nos dias úteis, mirando sair da média de 5h36 desta semana.",
-    "Proteína de 140 a 155 g por dia, com calorias perto da manutenção até haver tendência de peso.",
-    "Retomar força de forma progressiva, registrando cargas, e manter o ganho limpo com superávit máximo de 150 a 200 kcal."
-  ],
   historico: [
     { data: "19/12/2026", sono: "7h51 (88)", disposicao: 45, fcRepouso: 76, variabilidade: 25, cardio: "89%", resumo: "Primeira coleta. Em recuperação pós-procedimento; gargalo é o sono irregular." },
     { data: "27/12/2026", sono: "sem dados desde 24/12 (último: 5h55, 78, em 23/12)", disposicao: "sem dados (última: 25)", fcRepouso: 80, variabilidade: 24, cardio: "0% (semana nova)", resumo: "Coleta da análise que falhou em 26/12. Sono médio de 5h36 nas 3 noites registradas, disposição baixa e registros interrompidos desde 24/12. Liberação do repouso não confirmada." }
