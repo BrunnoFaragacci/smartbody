@@ -669,6 +669,29 @@
   .pesquisa-chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
   .pesquisa-chip{border:1px solid var(--linha);background:var(--cartao);border-radius:999px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;color:var(--tinta)}
   .pesquisa-vazio{background:var(--cartao);border:1px dashed var(--linha);border-radius:16px;padding:18px;margin-top:16px;color:var(--suave);font-size:14px}
+
+  /* Previa B1 sempre visivel e Monte vazio (aprovado 02/01/2027) */
+  .previa-video{position:relative;display:block;width:100%;height:100%;background:#fbf6ea}
+  .previa-video img{width:100%;height:100%;object-fit:cover;display:block}
+  .previa-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .previa-play span{width:34px;height:34px;border-radius:50%;background:rgba(43,38,32,.72);color:#fff;display:grid;place-items:center}
+  .previa-dur{position:absolute;right:5px;bottom:5px;background:rgba(43,38,32,.78);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;pointer-events:none}
+  .ex-thumb,.ex-mini .thumb,.pronto-item .thumb{position:relative}
+  .pesquisa-thumb{width:76px;height:58px;flex:0 0 76px;border-radius:12px;overflow:hidden;background:#fbf6ea;position:relative;display:block}
+  .pesquisa-thumb .previa-play span{width:28px;height:28px}
+  .pesquisa-thumb .video-breve-mini{font-size:9.5px}
+  .monte-contadores{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .monte-contadores .selo-duracao{margin:0}
+  .selo-contagem-monte{background:#f7e3d8;color:#9c3f1d}
+  .monte-vazio{border:1.5px dashed #cbbd9d;border-radius:18px;padding:24px 16px;text-align:center;background:#fbf6ea;margin-top:14px}
+  .monte-vazio .zero{font-size:40px;font-weight:800;color:var(--terracota);line-height:1}
+  .monte-vazio h3{margin:8px 0 4px;font-size:17px}
+  .monte-vazio p{margin:0;color:var(--suave);font-size:14px;line-height:1.5}
+  .monte-nota{background:var(--oliva-suave);border-radius:14px;padding:12px 14px;font-size:13.5px;line-height:1.55;margin-top:12px}
+  .botao:disabled,.botao.secundario:disabled{background:#eee5d3;color:#a3937a;border-color:#eee5d3;cursor:default;opacity:1}
+  .montado-item .thumb{width:72px;height:54px;flex:0 0 72px;border-radius:11px;overflow:hidden;background:#fbf6ea;position:relative}
+  .montado-item .thumb .previa-play span{width:26px;height:26px}
+  @media(max-width:380px){.pesquisa-thumb{width:64px;height:52px;flex-basis:64px}.montado-item .thumb{width:60px;height:48px;flex-basis:60px}}
 </style>
 </head>
 <body>
@@ -938,7 +961,7 @@
     return '<div class="video-breve" role="img" aria-label="Vídeo em breve: '+esc(ex.nome)+'"><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><b>Vídeo em breve</b><span>A demonstração entra depois, no mesmo padrão dos outros exercícios. Por enquanto, siga o passo a passo.</span></div>';
   }
   function thumbHTML(ex){
-    if(ex.video)return '<video src="'+ex.video+'" poster="'+posterDe(ex.video)+'" muted loop playsinline preload="metadata" aria-label="Vídeo: '+esc(ex.nome)+'"></video>';
+    if(ex.video)return '<span class="previa-video" role="img" aria-label="Prévia do vídeo: '+esc(ex.nome)+'"><img src="'+posterDe(ex.video)+'" alt="" loading="lazy" decoding="async"><span class="previa-play" aria-hidden="true"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span class="previa-dur" aria-hidden="true">0:10</span></span>';
     return '<span class="video-breve-mini">VÍDEO<br>EM BREVE</span>';
   }
   function textoBuscaExercicio(ex){return ex.nome+" "+ex.grupo+" "+ex.musculo+" "+ex.nivel+" "+(ex.apelidos||"");}
@@ -1087,13 +1110,13 @@
       +'<h2 class="tela-titulo">Monte seu treino</h2>'
       +'<p class="sub">Personalize sua rotina: adicione exercícios, ajuste séries e repetições, salve e treine no modo guiado.</p>'
       +'<div class="montado" style="margin-top:18px"><input class="montado-nome" id="monte-nome" value="Meu treino" aria-label="Nome do treino">'
-      +'<div><span class="selo-duracao" id="monte-duracao">Duração estimada: 0 min</span></div>'
+      +'<div class="monte-contadores"><span class="selo-duracao selo-contagem-monte" id="monte-contagem">0 exercícios</span><span class="selo-duracao" id="monte-duracao">Duração estimada: 0 min</span></div>'
       +'<div id="monte-itens"></div>'
       +'<button class="botao secundario botao-grande" data-ir-tela="monte-lista" style="margin-top:16px">+ Adicionar exercícios</button>'
       +'<button class="botao botao-grande" id="monte-salvar">Salvar treino</button>'
       +'<button class="botao secundario botao-grande" id="monte-iniciar" style="margin-top:10px">Iniciar treino guiado</button>'
       +'<p class="sub" id="monte-feedback" style="font-size:14px;margin-top:10px" aria-live="polite"></p>'
-      +'<p class="sub" style="font-size:13px;margin-top:10px">Guardado só neste navegador/aparelho. <button class="botao-ver" data-ir-tela="salvos" style="min-height:44px">Ver meus treinos salvos</button></p>'
+      +'<div class="monte-nota">Sair e voltar abre vazio de novo. Para repetir um treino antigo, abra em <b>Meus treinos salvos</b>, que continuam guardados neste aparelho. <button class="botao-ver" data-ir-tela="salvos" style="min-height:44px">Ver meus treinos salvos</button></div>'
       +'</div></div>'
       +'<div class="tela-treino com-acoes-fixas" data-tela="monte-lista">'+telaTopo("Adicionar exercícios")
       +'<p class="breadcrumb-tela">Monte seu treino / Biblioteca</p>'
@@ -1151,13 +1174,18 @@
     atualizarBotaoMontado();
     var alvo=document.getElementById("monte-itens");
     document.getElementById("monte-duracao").textContent="Duração estimada: "+duracaoEstimada(monte.itens)+" min";
+    var contagem=document.getElementById("monte-contagem");
+    if(contagem)contagem.textContent=monte.itens.length+" exercício"+(monte.itens.length===1?"":"s");
+    var salvar=document.getElementById("monte-salvar"),iniciar=document.getElementById("monte-iniciar");
+    if(salvar)salvar.disabled=!monte.itens.length;
+    if(iniciar)iniciar.disabled=!monte.itens.length;
     if(!monte.itens.length){
-      alvo.innerHTML='<div class="vazio">Nenhum exercício ainda — toque em "+ Adicionar exercícios" para montar seu treino.</div>';
+      alvo.innerHTML='<div class="monte-vazio"><div class="zero">0</div><h3>Nenhum exercício ainda</h3><p>Toque em Adicionar exercícios para montar o treino de hoje.</p></div>';
       return;
     }
     alvo.innerHTML=monte.itens.map(function(it,i){
       var ex=exPorId(it.exercicioId);
-      return '<div class="montado-item"><div class="linha1"><span class="alca">⠿</span>'
+      return '<div class="montado-item"><div class="linha1">'+(ex?'<span class="thumb">'+thumbHTML(ex)+'</span>':"")
         +'<span class="nome">'+(i+1)+'. '+esc(ex?ex.nome:it.exercicioId)+'</span>'+(ex?tarjaNivel(ex):"")
         +'<button class="icone-botao" data-monte-sobe="'+i+'" aria-label="Mover para cima">↑</button>'
         +'<button class="icone-botao" data-monte-desce="'+i+'" aria-label="Mover para baixo">↓</button>'
@@ -1201,6 +1229,16 @@
       salvarJSON("painel-meus-treinos",salvos2);
       renderMonteSalvos();
     });});
+  }
+  function zerarMonte(){
+    monte.nome="Meu treino";monte.itens=[];monte.filtro="Todos";monte.nivel="Todos";monte.busca="";
+    var nome=document.getElementById("monte-nome");if(nome)nome.value="Meu treino";
+    var busca=document.getElementById("monte-busca");if(busca)busca.value="";
+    var nivel=document.getElementById("monte-nivel");if(nivel)nivel.value="Todos";
+    document.querySelectorAll("[data-monte-filtro]").forEach(function(f){f.classList.toggle("ativo",f.getAttribute("data-monte-filtro")==="Todos");});
+    var fb=document.getElementById("monte-feedback");if(fb)fb.textContent="";
+    var fbLista=document.getElementById("monte-lista-feedback");if(fbLista)fbLista.textContent="";
+    renderMonteLista();renderMonteItens();
   }
   function ligarMonte(){
     renderMonteLista();renderMonteItens();renderMonteSalvos();
@@ -2457,7 +2495,7 @@
   }
   function linhaPesquisaExercicio(ex,cargas){
     var u=ultimoPeso(ex.id,cargas);
-    return '<button type="button" class="pesquisa-resultado" data-pesquisa-exercicio="'+ex.id+'"><span class="info"><b>'+esc(ex.nome)+'</b><small>'+esc(ex.grupo)+' · '+esc(ex.musculo)+(ex.video?"":" · vídeo em breve")+'</small></span>'
+    return '<button type="button" class="pesquisa-resultado" data-pesquisa-exercicio="'+ex.id+'"><span class="pesquisa-thumb">'+thumbHTML(ex)+'</span><span class="info"><b>'+esc(ex.nome)+'</b><small>'+esc(ex.grupo)+' · '+esc(ex.musculo)+(ex.video?"":" · vídeo em breve")+'</small></span>'
       +'<span class="pesquisa-direita">'+tarjaNivel(ex)
       +(u?'<span class="pesquisa-peso">'+esc(fmtPeso(u.kg))+' kg<small>último peso'+(u.data?' em '+esc(fmtDataPeso(u.data)):"")+'</small></span>':"")
       +'</span></button>';
@@ -2631,13 +2669,13 @@
     var resTela=ev.target.closest?ev.target.closest("[data-pesquisa-tela]"):null;
     if(resTela){
       var telaRes=TELAS_PESQUISA[+resTela.getAttribute("data-pesquisa-tela")];
-      if(telaRes)empurrarEstado(telaRes.aba,telaRes.tela,null);
+      if(telaRes){if(telaRes.aba==="treino"&&telaRes.tela==="monte")zerarMonte();empurrarEstado(telaRes.aba,telaRes.tela,null);}
       return;
     }
     var irAba=ev.target.closest?ev.target.closest("[data-ir-aba-tela]"):null;
-    if(irAba){var partes=irAba.getAttribute("data-ir-aba-tela").split(":");irPara(partes[0],partes[1]);return;}
+    if(irAba){var partes=irAba.getAttribute("data-ir-aba-tela").split(":");if(partes[0]==="treino"&&partes[1]==="monte")zerarMonte();irPara(partes[0],partes[1]);return;}
     var ir=ev.target.closest?ev.target.closest("[data-ir-tela]"):null;
-    if(ir){irParaTela(ir.getAttribute("data-ir-tela"));return;}
+    if(ir){var destinoMonte=ir.getAttribute("data-ir-tela");if(destinoMonte==="monte")zerarMonte();irParaTela(destinoMonte);return;}
     var voltar=ev.target.closest?ev.target.closest("[data-voltar]"):null;
     if(voltar){voltarTela();return;}
   });
