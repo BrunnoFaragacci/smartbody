@@ -670,9 +670,11 @@
   .pesquisa-chip{border:1px solid var(--linha);background:var(--cartao);border-radius:999px;padding:10px 14px;font:inherit;font-size:14px;font-weight:700;cursor:pointer;min-height:44px;color:var(--tinta)}
   .pesquisa-vazio{background:var(--cartao);border:1px dashed var(--linha);border-radius:16px;padding:18px;margin-top:16px;color:var(--suave);font-size:14px}
 
-  /* Previa B1 sempre visivel e Monte vazio (aprovado 02/01/2027) */
+  /* Previa rolando sempre e Monte vazio (pedido de Brunno em 02/01/2027) */
   .previa-video{position:relative;display:block;width:100%;height:100%;background:#fbf6ea;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-  .previa-video img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none}
+  .previa-video video{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;background:#fbf6ea}
+  .previa-video .previa-play{display:none}
+  .previa-video.estatica .previa-play,.previa-video.pausada .previa-play{display:grid}
   .previa-play{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
   .previa-play span{width:34px;height:34px;border-radius:50%;background:rgba(43,38,32,.72);color:#fff;display:grid;place-items:center}
   .previa-dur{position:absolute;right:5px;bottom:5px;background:rgba(43,38,32,.78);color:#fff;font-size:11px;font-weight:700;padding:2px 6px;border-radius:6px;pointer-events:none}
@@ -964,9 +966,65 @@
     return '<div class="video-breve" role="img" aria-label="Vídeo em breve: '+esc(ex.nome)+'"><span class="play" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span><b>Vídeo em breve</b><span>A demonstração entra depois, no mesmo padrão dos outros exercícios. Por enquanto, siga o passo a passo.</span></div>';
   }
   function thumbHTML(ex){
-    if(ex.video)return '<span class="previa-video" data-previa-exercicio="'+ex.id+'" role="button" tabindex="0" aria-label="Ver vídeo: '+esc(ex.nome)+'"><img src="'+posterDe(ex.video)+'" alt="" loading="lazy" decoding="async"><span class="previa-play" aria-hidden="true"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span class="previa-dur" aria-hidden="true">0:10</span></span>';
+    if(ex.video)return '<span class="previa-video" data-previa-rolando="'+ex.id+'" title="Prévia do exercício: '+esc(ex.nome)+'"><video class="previa-rolando-video" data-src="'+ex.video+'" poster="'+posterDe(ex.video)+'" autoplay muted loop playsinline preload="none" disablepictureinpicture aria-label="Prévia em vídeo: '+esc(ex.nome)+'"></video><span class="previa-play" aria-hidden="true"><span><svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span></span><span class="previa-dur" aria-hidden="true">0:10</span></span>';
     return '<span class="video-breve-mini">VÍDEO<br>EM BREVE</span>';
   }
+  var previaSemAutoplay=!!((window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)").matches)||(navigator.connection&&navigator.connection.saveData));
+  var observadorPrevias=null;
+  function tocarPrevia(video){
+    if(!video)return;
+    video.muted=true;video.setAttribute("muted","");video.setAttribute("playsinline","");
+    if(!video.getAttribute("src")&&video.getAttribute("data-src"))video.setAttribute("src",video.getAttribute("data-src"));
+    try{var r=video.play&&video.play();if(r&&r.catch)r.catch(function(){});}catch(e){}
+    var caixa=video.closest?video.closest("[data-previa-rolando]"):null;
+    if(caixa)caixa.classList.remove("pausada");
+  }
+  function pausarPrevia(video){
+    if(!video)return;
+    try{video.pause();}catch(e){}
+  }
+  function prepararPrevia(video){
+    if(!video||video.dataset.previaPreparada)return;
+    video.dataset.previaPreparada="1";
+    video.muted=true;
+    var caixa=video.closest?video.closest("[data-previa-rolando]"):null;
+    if(previaSemAutoplay&&caixa)caixa.classList.add("estatica");
+    if(observadorPrevias)observadorPrevias.observe(video);
+    else if(!previaSemAutoplay)tocarPrevia(video);
+  }
+  function observarPrevias(raiz){
+    var base=raiz&&raiz.querySelectorAll?raiz:document;
+    if(base.classList&&base.classList.contains("previa-rolando-video"))prepararPrevia(base);
+    base.querySelectorAll(".previa-rolando-video").forEach(prepararPrevia);
+  }
+  if("IntersectionObserver" in window){
+    observadorPrevias=new IntersectionObserver(function(entradas){
+      entradas.forEach(function(entrada){
+        var video=entrada.target;
+        video.dataset.previaVisivel=entrada.isIntersecting?"1":"";
+        if(entrada.isIntersecting&&!previaSemAutoplay&&!video.dataset.pausadaManual&&!document.hidden)tocarPrevia(video);
+        else pausarPrevia(video);
+      });
+    },{rootMargin:"100px 0px",threshold:0.25});
+  }
+  if("MutationObserver" in window){
+    new MutationObserver(function(mutacoes){
+      mutacoes.forEach(function(mutacao){
+        mutacao.addedNodes.forEach(function(no){if(no.nodeType===1)observarPrevias(no);});
+        mutacao.removedNodes.forEach(function(no){
+          if(no.nodeType!==1||!observadorPrevias)return;
+          if(no.classList&&no.classList.contains("previa-rolando-video"))observadorPrevias.unobserve(no);
+          if(no.querySelectorAll)no.querySelectorAll(".previa-rolando-video").forEach(function(v){observadorPrevias.unobserve(v);});
+        });
+      });
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  }
+  document.addEventListener("visibilitychange",function(){
+    document.querySelectorAll(".previa-rolando-video").forEach(function(video){
+      if(document.hidden)pausarPrevia(video);
+      else if(video.dataset.previaVisivel&&!previaSemAutoplay&&!video.dataset.pausadaManual)tocarPrevia(video);
+    });
+  });
   function textoBuscaExercicio(ex){return ex.nome+" "+ex.grupo+" "+ex.musculo+" "+ex.nivel+" "+(ex.apelidos||"");}
 
   /* ---------- blocos ---------- */
@@ -2369,7 +2427,7 @@
   /* ---------- navegacao por telas (aba Treino) + historico do navegador ---------- */
   var abaAtual="visao",telaAtual="hub",paramAtual=null;
   function pausarVideosFora(){
-    document.querySelectorAll("video").forEach(function(v){
+    document.querySelectorAll("video:not(.previa-rolando-video)").forEach(function(v){
       var tela=v.closest?v.closest(".tela-treino,.tela-app"):null;
       var visivel=!(v.closest&&v.closest(".oculto"))&&(!tela||tela.classList.contains("ativa"));
       if(!visivel){try{v.pause();}catch(e){}}
@@ -2652,24 +2710,21 @@
       if(r&&r.catch)r.catch(function(){var b=document.getElementById("demo-play");if(b)b.textContent="Retomar demonstração";});
     }catch(e){}
   }
-  function abrirPreviaExercicio(ex){
-    if(!ex||!ex.video)return;
-    abrirExercicioSemNavegar(ex);
-    irParaTela("exercicio",ex.id);
-    tocarVideoDetalhe();
-  }
   document.addEventListener("click",function(ev){
-    var previa=ev.target.closest?ev.target.closest("[data-previa-exercicio]"):null;
+    var previa=ev.target.closest?ev.target.closest("[data-previa-rolando]"):null;
     if(!previa)return;
     ev.preventDefault();ev.stopPropagation();
-    abrirPreviaExercicio(exPorId(previa.getAttribute("data-previa-exercicio")));
-  },true);
-  document.addEventListener("keydown",function(ev){
-    if(ev.key!=="Enter"&&ev.key!==" ")return;
-    var previa=ev.target.closest?ev.target.closest("[data-previa-exercicio]"):null;
-    if(!previa)return;
-    ev.preventDefault();ev.stopPropagation();
-    abrirPreviaExercicio(exPorId(previa.getAttribute("data-previa-exercicio")));
+    var video=previa.querySelector(".previa-rolando-video");
+    if(!video)return;
+    if(video.paused){
+      delete video.dataset.pausadaManual;
+      previa.classList.remove("estatica");
+      tocarPrevia(video);
+    }else{
+      video.dataset.pausadaManual="1";
+      pausarPrevia(video);
+      previa.classList.add("pausada");
+    }
   },true);
   document.getElementById("lupa-global").addEventListener("click",function(){
     empurrarEstado("pesquisa","hub",null);
