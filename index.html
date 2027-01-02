@@ -536,9 +536,16 @@
   .pronto-acoes .botao{flex:0 0 auto;padding:10px 24px;min-height:46px}
   .pronto-acoes .botao-ver{margin-left:auto}
   @media(max-width:380px){.pronto-thumb{width:84px;flex-basis:84px}.pronto-nome{font-size:18.5px}}
-  .salvo-cartao{border:1px solid rgba(240,231,216,.8);border-radius:20px;background:#fffefb;box-shadow:var(--sombra);padding:16px 18px;margin-top:14px}
-  .salvo-cartao .nome{font-weight:700;font-size:17.5px}
-  .salvo-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .salvo-cartao{border:1px solid rgba(240,231,216,.8);border-radius:20px;background:#fffefb;box-shadow:var(--sombra);padding:16px 18px;margin-top:14px;position:relative;min-height:168px;box-sizing:border-box}
+  .salvo-cartao .nome{font-weight:700;font-size:17.5px;padding-right:58px}
+  .salvo-cartao .sub{padding-right:58px}
+  .salvo-acoes{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center;padding-right:58px}
+  .salvo-controles{position:absolute;right:10px;top:10px;display:flex;flex-direction:column;gap:6px;z-index:2}
+  .salvo-alca{width:44px;height:44px;border:0;border-radius:12px;background:#f1e7d2;color:#8a7a5f;font:inherit;font-size:20px;cursor:grab;touch-action:none;display:grid;place-items:center;padding:0}
+  .salvo-alca:active{cursor:grabbing}
+  .salvo-seta{width:44px;height:44px;border-radius:12px;border:1px solid #e3d5bd;background:#f7f1e5;font:inherit;font-size:17px;font-weight:800;color:#5c5344;padding:0;cursor:pointer}
+  .salvo-seta:disabled{opacity:.3;cursor:default}
+  .salvo-cartao.arrastando{opacity:.94;box-shadow:0 14px 30px rgba(80,60,30,.22);z-index:5;position:relative}
   .historico-cartao{border:1px solid rgba(240,231,216,.8);border-radius:20px;background:#fffefb;box-shadow:var(--sombra);padding:18px}
 
   /* ===== Opcao B (sans moderna) + reorganizacao em hubs (aprovado 19/12/2026) ===== */
@@ -1195,7 +1202,7 @@
     return '<div class="tela-treino" data-tela="salvos">'+telaTopo("Meus treinos salvos")
       +'<p class="breadcrumb-tela">Treino / Salvos</p>'
       +'<h2 class="tela-titulo">Meus treinos salvos</h2>'
-      +'<p class="sub">Suas rotinas personalizadas, guardadas só neste aparelho. Abra para editar ou comece direto no modo guiado.</p>'
+      +'<p class="sub">Suas rotinas personalizadas, guardadas só neste aparelho. Arraste pela alça ou use as setas para mudar a posição. Abra para editar ou comece direto no modo guiado.</p>'
       +'<div id="monte-salvos"></div></div>';
   }
   function duracaoEstimada(itens){
@@ -1265,12 +1272,68 @@
     var alvo=document.getElementById("monte-salvos");
     if(!salvos.length){alvo.innerHTML='<div class="vazio">Nenhum treino salvo ainda neste aparelho. Monte um treino ou salve um dos Treinos prontos e ele aparece aqui.</div>';return;}
     alvo.innerHTML=salvos.map(function(t,i){
-      return '<div class="salvo-cartao"><div class="nome">'+esc(t.nome)+'</div>'
+      return '<div class="salvo-cartao" data-salvo-cartao="'+i+'">'
+        +'<div class="salvo-controles"><button type="button" class="salvo-alca" data-salvo-alca="'+i+'" aria-label="Arrastar '+esc(t.nome)+' para mudar a posição">☰</button>'
+        +'<button type="button" class="salvo-seta" data-salvo-sobe="'+i+'"'+(i===0?' disabled':'')+' aria-label="Subir '+esc(t.nome)+'">↑</button>'
+        +'<button type="button" class="salvo-seta" data-salvo-desce="'+i+'"'+(i===salvos.length-1?' disabled':'')+' aria-label="Descer '+esc(t.nome)+'">↓</button></div>'
+        +'<div class="nome">'+esc(t.nome)+'</div>'
         +'<div class="sub" style="font-size:14px;margin-top:2px">'+t.itens.length+' exercícios · ~'+duracaoEstimada(t.itens)+' min</div>'
         +'<div class="salvo-acoes"><button class="botao" data-monte-iniciar-salvo="'+i+'">Começar</button>'
         +'<button class="botao secundario" data-monte-abrir="'+i+'">Abrir e editar</button>'
         +'<button class="icone-botao" data-monte-excluir="'+i+'" aria-label="Excluir treino '+esc(t.nome)+'">✕</button></div></div>';
     }).join("");
+    function moverSalvo(origem,destino){
+      var lista=lerJSON("painel-meus-treinos",[]);
+      if(origem<0||origem>=lista.length||destino<0||destino>=lista.length||origem===destino)return;
+      var item=lista.splice(origem,1)[0];lista.splice(destino,0,item);
+      salvarJSON("painel-meus-treinos",lista);
+      renderMonteSalvos();
+    }
+    alvo.querySelectorAll("[data-salvo-sobe]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-salvo-sobe");moverSalvo(i,i-1);});});
+    alvo.querySelectorAll("[data-salvo-desce]").forEach(function(b){b.addEventListener("click",function(){var i=+b.getAttribute("data-salvo-desce");moverSalvo(i,i+1);});});
+    alvo.querySelectorAll("[data-salvo-alca]").forEach(function(alca){
+      alca.addEventListener("pointerdown",function(ev){
+        ev.preventDefault();
+        var cartao=alca.closest("[data-salvo-cartao]");
+        if(!cartao)return;
+        var inicioY=ev.clientY;
+        cartao.classList.add("arrastando");
+        try{alca.setPointerCapture(ev.pointerId);}catch(e){}
+        function mover(e){
+          var dy=e.clientY-inicioY;
+          var anterior=cartao.previousElementSibling;
+          var proximo=cartao.nextElementSibling;
+          while(proximo&&dy>(proximo.offsetHeight+14)/2){
+            alvo.insertBefore(proximo,cartao);
+            inicioY+=proximo.offsetHeight+14;
+            dy=e.clientY-inicioY;
+            proximo=cartao.nextElementSibling;
+          }
+          anterior=cartao.previousElementSibling;
+          while(anterior&&dy<-(anterior.offsetHeight+14)/2){
+            alvo.insertBefore(cartao,anterior);
+            inicioY-=anterior.offsetHeight+14;
+            dy=e.clientY-inicioY;
+            anterior=cartao.previousElementSibling;
+          }
+          cartao.style.transform="translateY("+dy+"px)";
+        }
+        function soltar(){
+          alca.removeEventListener("pointermove",mover);
+          alca.removeEventListener("pointerup",soltar);
+          alca.removeEventListener("pointercancel",soltar);
+          cartao.classList.remove("arrastando");
+          cartao.style.transform="";
+          var lista=lerJSON("painel-meus-treinos",[]);
+          var ordem=Array.prototype.map.call(alvo.querySelectorAll("[data-salvo-cartao]"),function(c){return lista[+c.getAttribute("data-salvo-cartao")];}).filter(Boolean);
+          if(ordem.length===lista.length)salvarJSON("painel-meus-treinos",ordem);
+          renderMonteSalvos();
+        }
+        alca.addEventListener("pointermove",mover);
+        alca.addEventListener("pointerup",soltar);
+        alca.addEventListener("pointercancel",soltar);
+      });
+    });
     alvo.querySelectorAll("[data-monte-iniciar-salvo]").forEach(function(b){b.addEventListener("click",function(){
       var t=lerJSON("painel-meus-treinos",[])[+b.getAttribute("data-monte-iniciar-salvo")];
       if(t)iniciarGuiado(t.nome,t.itens);
